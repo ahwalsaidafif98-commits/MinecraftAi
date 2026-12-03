@@ -12,8 +12,23 @@ import net.minecraft.server.level.ServerPlayer;
 
 /** Penunjuk jalan. Sepenuhnya dari server; hanya terlihat oleh pemain yang meminta. */
 public final class Guide {
-    private record Tujuan(String nama, BlockPos pos, String dimensi) {
+    private static final class Tujuan {
+        final String nama;
+        final BlockPos pos;
+        final String dimensi;
+        String arahTerakhir = "";
+        long waktuTerakhir;
+
+        Tujuan(String nama, BlockPos pos, String dimensi) {
+            this.nama = nama;
+            this.pos = pos;
+            this.dimensi = dimensi;
+        }
     }
+
+    /** Jeda minimal antar pesan arah, dan pengingat kalau arahnya tidak berubah */
+    private static final long JEDA = 3000;
+    private static final long PENGINGAT = 15000;
 
     private static final Map<UUID, Tujuan> AKTIF = new ConcurrentHashMap<>();
     private static final int SAMPAI = 8;
@@ -41,20 +56,29 @@ public final class Guide {
             ServerPlayer player = server.getPlayerList().getPlayer(id);
             if (player == null) return;
             ServerLevel level = player.level();
-            if (!level.dimension().identifier().toString().equals(tujuan.dimensi())) return;
+            if (!level.dimension().identifier().toString().equals(tujuan.dimensi)) return;
 
-            double dx = tujuan.pos().getX() + 0.5 - player.getX();
-            double dz = tujuan.pos().getZ() + 0.5 - player.getZ();
+            double dx = tujuan.pos.getX() + 0.5 - player.getX();
+            double dz = tujuan.pos.getZ() + 0.5 - player.getZ();
             double jarak = Math.sqrt(dx * dx + dz * dz);
             if (jarak <= SAMPAI) {
                 AKTIF.remove(id);
-                Actions.say(player, "Kita sudah sampai di " + tujuan.nama()
+                Actions.say(player, "Kita sudah sampai di " + tujuan.nama
                     + ". Kalau tidak kelihatan, mungkin ada di bawah tanah.");
                 return;
             }
 
             player.displayClientMessage(Component.literal(Arah.panah(dx, dz, player.getYRot()) + " "
-                + tujuan.nama() + " - " + (int) jarak + " blok"), true);
+                + tujuan.nama + " - " + (int) jarak + " blok"), true);
+
+            // arahan di chat: saat arah berubah, atau sebagai pengingat
+            String arah = Arah.kata(dx, dz, player.getYRot());
+            long lewat = System.currentTimeMillis() - tujuan.waktuTerakhir;
+            if (lewat >= PENGINGAT || (lewat >= JEDA && !arah.equals(tujuan.arahTerakhir))) {
+                Actions.say(player, "Dari arah kamu sekarang: " + arah + " (" + (int) jarak + " blok lagi).");
+                tujuan.arahTerakhir = arah;
+                tujuan.waktuTerakhir = System.currentTimeMillis();
+            }
 
             // jejak partikel 2 sampai 12 blok di depan, setinggi pinggang
             for (int i = 2; i <= 12 && i < jarak; i++) {

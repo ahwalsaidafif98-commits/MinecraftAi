@@ -32,7 +32,8 @@ Voice: ketik `jarvis voice on`, lalu bicara: "Jarvis, carikan desa terdekat".
 Matikan dengan `jarvis voice off`. Jarvis menjawab lewat teks.
 
 ## Penunjuk jalan
-Setelah biome/structure ketemu, muncul jejak partikel di depanmu serta panah dan jarak di atas hotbar.
+Setelah biome/structure ketemu, muncul jejak partikel di depanmu panah dan jarak di atas hotbar, dan arahan di chat
+(maju, belok kanan/kiri, putar balik) sesuai arahmu menghadap.
 Arahnya garis lurus (tidak menghindari gunung, air, atau lava).
 
 ## Pengaturan
