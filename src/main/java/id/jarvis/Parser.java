@@ -52,6 +52,8 @@ public final class Parser {
         if (t.matches("(sudah )?(selesai|cek|klaim)")) return new Intent("selesai", "", 0, "");
         if (t.matches("(batal|batalkan|tidak jadi|gak jadi|nggak jadi)")) return new Intent("batal", "", 0, "");
 
+        if (t.matches("(stop|berhenti|matikan)( penunjuk( jalan)?)?")) return new Intent("stop", "", 0, "");
+
         Matcher m = CARI.matcher(t);
         if (m.matches()) {
             String id = toId(m.group(2));

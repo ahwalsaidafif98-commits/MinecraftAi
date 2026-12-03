@@ -24,6 +24,7 @@ public final class Ai {
         - "structure": minta dicarikan structure. target = id vanilla, mis. village, ancient_city, fortress.
         - "item": minta item. target = id item vanilla, mis. diamond. jumlah = banyaknya.
         - "setuju", "selesai", "batal": menanggapi syarat yang sedang ditawarkan.
+        - "stop": minta penunjuk jalan dimatikan.
         - "ngobrol": selain itu. Isi jawaban.
         Kamu tidak bisa memberi item sendiri dan tidak bisa mengubah syarat; game yang mengaturnya.
         Jangan mengarang koordinat. Dimensi pemain sekarang: %s.

@@ -51,6 +51,8 @@ public final class Actions {
             case "selesai" -> finish(player);
             case "batal" -> say(player, TAWARAN.remove(player.getUUID()) != null
                 ? "Oke, dibatalkan." : "Tidak ada permintaan yang aktif.");
+            case "stop" -> say(player, Guide.stop(player.getUUID())
+                ? "Penunjuk jalan dimatikan." : "Tidak ada penunjuk jalan yang aktif.");
             default -> say(player, intent.jawaban().isBlank() ? "Maaf, aku belum paham." : intent.jawaban());
         }
     }
@@ -109,7 +111,9 @@ public final class Actions {
         int dx = pos.getX() - player.blockPosition().getX();
         int dz = pos.getZ() - player.blockPosition().getZ();
         say(player, what + " terdekat: X=" + pos.getX() + " Z=" + pos.getZ()
-            + " (sekitar " + (int) Math.sqrt((double) dx * dx + (double) dz * dz) + " blok).");
+            + " (sekitar " + (int) Math.sqrt((double) dx * dx + (double) dz * dz) + " blok). "
+            + "Ikuti penunjuknya, atau bilang \"" + JarvisMod.config.namaAi + " stop\".");
+        Guide.start(player, what, pos);
     }
 
     private static Item item(String id) {

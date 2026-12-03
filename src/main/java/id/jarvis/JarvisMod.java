@@ -9,6 +9,7 @@ import java.util.concurrent.Executors;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.message.v1.ServerMessageEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.server.MinecraftServer;
@@ -34,7 +35,10 @@ public class JarvisMod implements ModInitializer {
             server = null;
             VOICE_ON.clear();
             Actions.reset();
+            Guide.reset();
         });
+
+        ServerTickEvents.END_SERVER_TICK.register(Guide::tick);
 
         ServerMessageEvents.CHAT_MESSAGE.register((message, sender, params) -> {
             String command = Parser.stripName(message.signedContent(), config.namaAi);
