@@ -3,7 +3,7 @@
 > Status: kode belum pernah di-compile dengan Minecraft dan belum dites di dalam game.
 
 ## Build jadi .jar
-Cara A (komputer): pasang JDK 21 dan Gradle 9.8.2, lalu di folder ini jalankan `gradle build`.
+Cara A (komputer): pasang JDK 25 dan Gradle 9.8.2, lalu di folder ini jalankan `gradle build`.
 Hasil: `build/libs/jarvis-1.0.0.jar` (jangan pakai yang berakhiran -sources).
 
 Cara B (tanpa pasang apa-apa): buat repository GitHub, upload SEMUA isi folder ini termasuk

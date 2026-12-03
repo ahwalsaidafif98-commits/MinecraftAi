@@ -47,10 +47,10 @@ public final class Prices {
     public static Syarat buat(String itemId, int total, Random r) {
         switch (r.nextInt(3)) {
             case 0:
-                return new Syarat(Jenis.XP, "level", Math.max(1, total / 60));
+                return new Syarat(Jenis.XP, "level", Math.max(1, total / 250));
             case 1: {
                 String[] mob = {"minecraft:zombie", "minecraft:skeleton", "minecraft:spider"};
-                return new Syarat(Jenis.BUNUH, mob[r.nextInt(mob.length)], Math.max(2, total / 40));
+                return new Syarat(Jenis.BUNUH, mob[r.nextInt(mob.length)], Math.max(1, total / 200));
             }
             default: {
                 String bayar = total > 500 ? "minecraft:iron_ingot"
@@ -62,7 +62,7 @@ public final class Prices {
                     case "minecraft:oak_log" -> 2;
                     default -> 1;
                 };
-                return new Syarat(Jenis.ITEM, bayar, Math.max(4, (total + satuan - 1) / satuan));
+                return new Syarat(Jenis.ITEM, bayar, Math.max(2, Math.min(32, total / (satuan * 4))));
             }
         }
     }
