@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "jarvis",
+  "version": "1.0.0",
+  "name": "Jarvis AI",
+  "description": "Asisten AI: cari biome/structure, minta item dengan syarat, lewat chat atau voice.",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["id.jarvis.JarvisMod"],
+    "voicechat": ["id.jarvis.Voice"]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "suggests": { "voicechat": "*" }
+}

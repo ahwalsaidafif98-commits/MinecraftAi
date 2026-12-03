@@ -1,1 +1,40 @@
-# Audiora
+# Jarvis AI (Fabric, Minecraft 1.21.11)
+
+> Status: kode belum pernah di-compile dengan Minecraft dan belum dites di dalam game.
+
+## Build jadi .jar
+Cara A (komputer): pasang JDK 21 dan Gradle 9.8.2, lalu di folder ini jalankan `gradle build`.
+Hasil: `build/libs/jarvis-1.0.0.jar` (jangan pakai yang berakhiran -sources).
+
+Cara B (tanpa pasang apa-apa): buat repository GitHub, upload SEMUA isi folder ini termasuk
+folder `.github`, buka tab Actions, tunggu selesai, unduh artifact `jarvis-mod`.
+
+Kalau build gagal, kirim pesan error lengkapnya.
+
+## Pasang
+Folder `mods`: jarvis-1.0.0.jar, Fabric API untuk 1.21.11, dan (untuk voice) Simple Voice Chat
+untuk Fabric 1.21.11. Perlu Fabric Loader. Di server, Jarvis dipasang di server;
+Simple Voice Chat di server dan di setiap pemain.
+
+## API key
+Jalankan game sekali, buka `config/jarvis.json`, isi `apiKey` (buat di https://console.groq.com),
+lalu restart. Jangan bagikan file itu.
+
+## Pakai (lewat chat)
+- jarvis cari biome hutan sakura
+- jarvis cari structure desa
+- jarvis minta 5 diamond
+- jarvis setuju / jarvis selesai / jarvis batal
+- jarvis apa bahan untuk membuat beacon?   (butuh apiKey)
+
+Voice: ketik `jarvis voice on`, lalu bicara: "Jarvis, carikan desa terdekat".
+Matikan dengan `jarvis voice off`. Jarvis menjawab lewat teks.
+
+## Pengaturan
+namaAi (kata panggil), maksJumlahItem, harga (nilai per item, makin tinggi makin berat syaratnya),
+baseUrl + modelChat + modelSuara (layanan lain yang kompatibel OpenAI).
+
+## Batasan
+- Tawaran dan progres hilang kalau server/game ditutup.
+- Siapa pun di server bisa memakai Jarvis.
+- Mencari structure yang jauh bisa membuat game tersendat sebentar.

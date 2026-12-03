@@ -1,0 +1,78 @@
+package id.jarvis;
+
+import java.util.LinkedHashMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/** Pemahaman perintah sederhana tanpa internet. Juga dipakai untuk setuju/selesai/batal. */
+public final class Parser {
+    private static final Map<String, String> ALIAS = new LinkedHashMap<>();
+    static {
+        // frasa panjang harus di atas frasa pendek
+        String[][] a = {
+            {"hutan sakura", "cherry_grove"}, {"hutan jamur", "mushroom_fields"}, {"hutan rimba", "jungle"},
+            {"kuil gurun", "desert_pyramid"}, {"piramida", "desert_pyramid"}, {"kuil hutan", "jungle_pyramid"},
+            {"kuil laut", "monument"}, {"desa", "village"}, {"benteng nether", "fortress"},
+            {"kota kuno", "ancient_city"}, {"rumah penyihir", "swamp_hut"}, {"kapal karam", "shipwreck"},
+            {"gurun", "desert"}, {"hutan", "forest"}, {"rawa", "swamp"}, {"salju", "snowy_plains"},
+            {"padang rumput", "plains"}, {"laut", "ocean"},
+            {"berlian", "diamond"}, {"batang besi", "iron_ingot"}, {"besi", "iron_ingot"},
+            {"batang emas", "gold_ingot"}, {"emas", "gold_ingot"}, {"roti", "bread"}, {"obor", "torch"},
+            {"batu bara", "coal"}, {"kayu", "oak_log"}, {"daging", "cooked_beef"}
+        };
+        for (String[] p : a) ALIAS.put(p[0], p[1]);
+    }
+
+    private static final Set<String> STRUKTUR = Set.of("village", "desert_pyramid", "jungle_pyramid", "monument",
+        "fortress", "ancient_city", "swamp_hut", "shipwreck", "stronghold", "mansion", "bastion_remnant",
+        "end_city", "igloo", "pillager_outpost", "mineshaft", "trial_chambers", "trail_ruins", "ruined_portal",
+        "buried_treasure", "ocean_ruin", "nether_fossil");
+
+    private static final Pattern CARI = Pattern.compile(
+        "^(?:tolong )?(?:cari|carikan|cariin|temukan)(?: kan)?(?: saya| aku)? (?:(biome|bioma|structure|struktur) )?(.+)$");
+    private static final Pattern MINTA = Pattern.compile(
+        "^(?:tolong )?(?:minta|kasih|beri|berikan)(?: saya| aku)? (?:(\\d{1,4}) )?(.+)$");
+
+    private Parser() {
+    }
+
+    /** Mengembalikan teks setelah nama AI, atau null kalau pesan bukan untuk AI. */
+    public static String stripName(String message, String name) {
+        Matcher m = Pattern.compile("^\\W*(?:(?:hai|halo|hey|hei|ok|oke)\\W+)?" + Pattern.quote(name) + "\\b\\W*(.*)$",
+            Pattern.CASE_INSENSITIVE | Pattern.DOTALL).matcher(message.trim());
+        return m.matches() ? m.group(1).trim() : null;
+    }
+
+    public static Intent parse(String text) {
+        String t = text.toLowerCase(Locale.ROOT).replaceAll("[.!?,]+", " ").replaceAll("\\s+", " ").trim();
+        if (t.matches("(ya |iya )?(setuju|terima|deal)")) return new Intent("setuju", "", 0, "");
+        if (t.matches("(sudah )?(selesai|cek|klaim)")) return new Intent("selesai", "", 0, "");
+        if (t.matches("(batal|batalkan|tidak jadi|gak jadi|nggak jadi)")) return new Intent("batal", "", 0, "");
+
+        Matcher m = CARI.matcher(t);
+        if (m.matches()) {
+            String id = toId(m.group(2));
+            // tanpa kata biome/structure: tebak dari nama
+            String jenis = m.group(1) != null ? m.group(1) : STRUKTUR.contains(id) ? "structure" : "biome";
+            return new Intent(jenis.startsWith("bio") ? "biome" : "structure", id, 0, "");
+        }
+        m = MINTA.matcher(t);
+        if (m.matches()) {
+            int n = m.group(1) == null ? 1 : Integer.parseInt(m.group(1));
+            return new Intent("item", toId(m.group(2)), n, "");
+        }
+        return null;
+    }
+
+    static String toId(String words) {
+        String w = words.replaceAll("\\b(terdekat|paling dekat|dong|ya|ini|itu|tolong)\\b", " ")
+            .replaceAll("\\s+", " ").trim();
+        for (Map.Entry<String, String> e : ALIAS.entrySet()) {
+            if (w.equals(e.getKey())) return e.getValue();
+        }
+        return w.replace(' ', '_');
+    }
+}
