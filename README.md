@@ -1,6 +1,6 @@
 # Jarvis AI (Fabric, Minecraft 1.21.11)
 
-> Status: kode belum pernah di-compile dengan Minecraft dan belum dites di dalam game.
+> Status: berhasil di-compile lewat GitHub Actions, belum dites di dalam game.
 
 ## Build jadi .jar
 Cara A (komputer): pasang JDK 25 dan Gradle 9.8.2, lalu di folder ini jalankan `gradle build`.
