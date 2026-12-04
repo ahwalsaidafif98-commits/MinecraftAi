@@ -51,7 +51,7 @@ public final class Actions {
     private static final Map<UUID, Intent> SARAN = new ConcurrentHashMap<>();
 
     /** Dipakai juga oleh sisi pemain untuk mengenali balasan Jarvis */
-    public static final String AWALAN = "[Jarvis Ai] ";
+    public static final String AWALAN = "[Yuki Ai] ";
 
     /** Sisi pemain mengenali dua kalimat ini untuk mematikan atau menyalakan suara */
     public static final String SUARA_MATI = "Suara balasan dimatikan.";

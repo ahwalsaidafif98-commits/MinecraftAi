@@ -42,6 +42,12 @@ final class Island {
         g.drawString(font, arah, x + 34, 15, 0xFFFFFFFF);
     }
 
+    /** Samakan lama gelombang dengan panjang audio yang sebenarnya */
+    static void sinkron(long ms) {
+        mulai = System.currentTimeMillis() - BUKA;
+        lama = ms + 500;
+    }
+
     static void show(String isi) {
         text = isi;
         mulai = System.currentTimeMillis();

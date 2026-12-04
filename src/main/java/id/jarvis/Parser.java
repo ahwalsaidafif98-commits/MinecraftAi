@@ -67,6 +67,7 @@ public final class Parser {
         String n = nama.toLowerCase(Locale.ROOT);
         String t = ucapan.trim();
         if (n.equals("jarvis")) t = t.replaceFirst("(?i)\\b(jar[ -]vis|charvis|djarvis)\\b", "jarvis");
+        if (n.equals("yuki")) t = t.replaceFirst("(?i)\\b(yu[ -]ki|yuky|yukki|yukie|juki|yugi)\\b", "yuki");
         String tepat = stripName(t, nama);
         if (tepat != null) return tepat;
         Matcher m = AWAL_SUARA.matcher(t);

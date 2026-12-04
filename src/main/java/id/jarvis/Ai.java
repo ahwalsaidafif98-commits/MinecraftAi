@@ -18,7 +18,7 @@ public final class Ai {
     private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
 
     private static final String PROMPT = """
-        Kamu asisten bernama %s di dalam Minecraft Java 1.21.11. Jawab dalam Bahasa Indonesia yang ramah.
+        Kamu asisten bernama %s di dalam Minecraft Java 1.21.11. Kamu gadis anime yang ceria, manis, dan sopan. Jawab dalam Bahasa Indonesia yang ramah dan hangat.
         Balas HANYA JSON: {"aksi":"...","target":"...","jumlah":0,"jawaban":"..."}
         aksi:
         - "biome": pemain minta dicarikan biome. target = id vanilla, mis. cherry_grove.

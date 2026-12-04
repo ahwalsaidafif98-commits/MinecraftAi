@@ -114,7 +114,7 @@ public class JarvisMod implements ModInitializer {
         }
 
         if (Parser.terimaKasih(command)) {
-            Actions.say(player, "Sama-sama! Senang bisa membantu. Panggil aku lagi kalau butuh.");
+            Actions.say(player, "Sama-sama! Yuki senang bisa bantu kamu. Panggil Yuki lagi ya!");
             return;
         }
 
@@ -187,7 +187,7 @@ public class JarvisMod implements ModInitializer {
                 String command = awal != null ? awal : Parser.namaDiBelakang(heard, c.namaAi, true);
                 if (command == null) {
                     // di atas hotbar saja, supaya obrolan biasa tidak memenuhi chat
-                    tell(s, id, "Terdengar: \"" + heard + "\" (awali dengan Jarvis)", true);
+                    tell(s, id, "Terdengar: \"" + heard + "\" (awali dengan " + c.namaAi + ")", true);
                     return;
                 }
                 s.execute(() -> {

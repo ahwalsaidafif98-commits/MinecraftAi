@@ -9,7 +9,12 @@ import java.util.Map;
 
 /** Isi file config/jarvis.json */
 public class Config {
-    public String namaAi = "jarvis";
+    public String namaAi = "yuki";
+    /** API key Gemini untuk suara; kosong = pakai suara sistem */
+    public String geminiKey = "";
+    public String modelTts = "gemini-3.8-flash-lite-tts";
+    public String suaraNama = "Leda";
+    public String gayaSuara = "cute, cheerful, bright and playful young woman";
     public String apiKey = "";
     public String baseUrl = "https://api.groq.com/openai/v1";
     public String modelChat = "openai/gpt-oss-20b";
@@ -46,7 +51,14 @@ public class Config {
         try {
             if (Files.exists(file)) {
                 Config c = gson.fromJson(Files.readString(file), Config.class);
-                if (c != null) return c;
+                if (c != null) {
+                    // config lama masih memakai nama sebelumnya
+                    if ("jarvis".equals(c.namaAi)) {
+                        c.namaAi = "yuki";
+                        c.save(file);
+                    }
+                    return c;
+                }
             } else {
                 Files.createDirectories(file.getParent());
                 Files.writeString(file, gson.toJson(new Config()));
@@ -55,6 +67,12 @@ public class Config {
             System.err.println("[Jarvis] Config rusak, pakai bawaan: " + e.getMessage());
         }
         return new Config();
+    }
+
+    public String keySuara() {
+        if (geminiKey != null && !geminiKey.isBlank()) return geminiKey.trim();
+        String env = System.getenv("GEMINI_API_KEY");
+        return env == null ? "" : env.trim();
     }
 
     public void save(Path file) {

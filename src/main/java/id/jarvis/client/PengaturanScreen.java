@@ -18,7 +18,7 @@ final class PengaturanScreen extends Screen {
     private int baris;
 
     PengaturanScreen(Screen induk) {
-        super(Component.literal("Pengaturan Jarvis Ai"));
+        super(Component.literal("Pengaturan Yuki Ai"));
         this.induk = induk;
     }
 
