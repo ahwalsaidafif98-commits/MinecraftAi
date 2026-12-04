@@ -1,5 +1,5 @@
 package id.jarvis;
 
-/** Hasil pemahaman perintah. aksi: biome, structure, item, rumah, resep, setuju, selesai, batal, stop, ngobrol */
+/** Hasil pemahaman perintah. aksi: biome, structure, item, rumah, farm, resep, setuju, selesai, batal, stop, ngobrol */
 public record Intent(String aksi, String target, int jumlah, String jawaban) {
 }

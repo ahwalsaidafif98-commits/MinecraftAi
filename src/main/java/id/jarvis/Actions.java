@@ -63,6 +63,7 @@ public final class Actions {
             case "structure" -> structure(player, intent.target());
             case "item" -> offer(player, intent.target(), intent.jumlah());
             case "rumah" -> offerRumah(player, intent.target(), intent.jumlah());
+            case "farm" -> offerFarm(player, intent.target());
             case "resep" -> resep(player, intent.target());
             case "setuju" -> accept(player);
             case "selesai" -> finish(player);
@@ -185,6 +186,15 @@ public final class Actions {
         tawarkan(player, "", rumah.nilai(), rumah);
     }
 
+    private static void offerFarm(ServerPlayer player, String jenis) {
+        Farm farm = Farm.buat(jenis);
+        if (farm == null) {
+            say(player, "Farm yang bisa kubuat: " + Farm.daftar() + ".");
+            return;
+        }
+        tawarkan(player, "", farm.nilai(), farm);
+    }
+
     private static void resep(ServerPlayer player, String target) {
         Item item = item("minecraft:" + clean(target));
         if (item == null) {
@@ -202,7 +212,7 @@ public final class Actions {
 
     private static void tawarkan(ServerPlayer player, String itemId, int nilai, Hadiah hadiah) {
         if (player.level().getServer().isDedicatedServer() && !JarvisMod.config.itemDiServer) {
-            say(player, "Di server ini aku tidak memberi item atau rumah.");
+            say(player, "Di server ini aku tidak memberi item, rumah, atau farm.");
             return;
         }
         Tawaran old = TAWARAN.get(player.getUUID());

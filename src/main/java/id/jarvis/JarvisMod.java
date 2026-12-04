@@ -118,7 +118,7 @@ public class JarvisMod implements ModInitializer {
         }
         if (config.key().isEmpty()) {
             Actions.say(player, "Tanpa apiKey aku cuma paham: cari biome/structure <nama>, "
-                + "minta <jumlah> <item>, buatkan rumah <gaya>, resep <item>, setuju, selesai, batal.");
+                + "minta <jumlah> <item>, buatkan rumah <gaya>, buatkan farm <jenis>, resep <item>, setuju, selesai, batal.");
             return;
         }
 

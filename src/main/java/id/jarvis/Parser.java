@@ -33,6 +33,8 @@ public final class Parser {
 
     private static final Pattern RUMAH = Pattern.compile(
         "^(?:tolong )?(?:buat|buatkan|bikin|bikinkan|bangun|bangunkan)(?: saya| aku| kita)? (?:sebuah )?rumah(?: (.+))?$");
+    private static final Pattern FARM = Pattern.compile(
+        "^(?:tolong )?(?:(?:buat|buatkan|bikin|bikinkan)(?: saya| aku| kita)? )?(?:farm|ladang|kebun|kandang|peternakan)(?: (.+))?$");
     private static final Pattern RESEP = Pattern.compile(
         "^(?:resep|cara (?:craft|crafting|buat|membuat|bikin)) (.+)$");
 
@@ -109,6 +111,11 @@ public final class Parser {
             int ukuran = sisa.contains("kecil") ? 1 : sisa.contains("besar") ? 3 : 2;
             String gaya = sisa.replaceAll("\\b(gaya|bergaya|kecil|sedang|besar|yang|dong|ya)\\b", " ").trim();
             return new Intent("rumah", gaya, ukuran, "");
+        }
+        m = FARM.matcher(t);
+        if (m.matches()) {
+            String jenis = m.group(1) == null ? "" : m.group(1).replaceAll("\\b(dong|ya|otomatis)\\b", " ").trim();
+            return new Intent("farm", jenis, 0, "");
         }
         m = RESEP.matcher(t);
         if (m.matches()) return new Intent("resep", toId(m.group(1)), 0, "");
