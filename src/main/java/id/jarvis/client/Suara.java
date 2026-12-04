@@ -38,6 +38,8 @@ final class Suara {
         }
     };
     private static volatile int urutan;
+    /** Keterangan suara terakhir, ditampilkan di menu pengaturan */
+    static volatile String status = "";
     private static Narrator narrator;
 
     private Suara() {
@@ -55,11 +57,13 @@ final class Suara {
         Config c = JarvisMod.config;
         String key = c.keySuara();
         if (key.isEmpty()) {
+            status = "Suara sistem: key Gemini kosong";
             sistem(teks);
             return;
         }
         String suara = jarvis ? c.suaraJarvis : c.suaraNama;
         String gaya = jarvis ? c.gayaJarvis : c.gayaSuara;
+        status = "Meminta suara ke Gemini...";
         PEKERJA.execute(() -> {
             if (nomor != urutan) return;
             try {
@@ -69,14 +73,28 @@ final class Suara {
                     wav = minta(c, key, teks, suara, gaya);
                     SIMPAN.put(kunci, wav);
                 }
+                status = "Suara Gemini: " + suara;
                 putar(wav, nomor);
             } catch (Exception e) {
                 System.err.println("[Yuki] suara: " + e);
+                status = sebab(e);
                 net.minecraft.client.Minecraft.getInstance().execute(() -> {
                     if (nomor == urutan) sistem(teks);
                 });
             }
         });
+    }
+
+    /** Alasan singkat kenapa suara Gemini gagal */
+    private static String sebab(Exception e) {
+        String p = String.valueOf(e.getMessage());
+        if (p.startsWith("API 429")) return "Gagal: kuota Gemini habis";
+        if (p.startsWith("API 401") || p.startsWith("API 403") || p.contains("API_KEY_INVALID")
+            || p.contains("API key not valid")) return "Gagal: key Gemini ditolak";
+        if (p.startsWith("API 404")) return "Gagal: model suara tidak ada";
+        if (p.startsWith("API ")) return "Gagal: Gemini error " + p.substring(4, Math.min(7, p.length()));
+        if (e instanceof java.io.IOException) return "Gagal: tidak bisa terhubung";
+        return "Gagal: suara tidak bisa diputar";
     }
 
     private static byte[] minta(Config c, String key, String teks, String suara, String style) throws Exception {

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "jarvis",
-  "version": "3.3.0",
+  "version": "3.4.0",
   "name": "Yuki & Jarvis Ai",
   "icon": "assets/jarvis/icon.png",
   "description": "Asisten AI: cari biome/structure, minta item dengan syarat, lewat chat atau voice.",

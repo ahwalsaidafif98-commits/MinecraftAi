@@ -6,6 +6,7 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -51,6 +52,17 @@ final class PengaturanScreen extends Screen {
                 saklar("Bacakan arahan jalan", () -> c.bacaArahan, () -> c.bacaArahan = !c.bacaArahan);
                 slider("Volume suara", "%", 10, 100, 10, () -> Math.round(c.volumeSuara * 100),
                     v -> c.volumeSuara = v / 100F);
+                tombol(() -> "Tes suara " + c.tampil(),
+                    () -> Suara.bicara("Halo, aku " + c.tampil() + ". Ini suaraku.", c.jarvis()));
+                // isinya sengaja tidak ditampilkan lagi supaya key tidak terlihat saat rekam layar
+                EditBox kunci = new EditBox(font, kiri() + 120, barisY(), 192, 20, Component.literal("API key Gemini"));
+                kunci.setMaxLength(200);
+                kunci.setHint(Component.literal(c.keySuara().isEmpty()
+                    ? "Tempel API key Gemini di sini" : "Key tersimpan (tempel untuk ganti)"));
+                kunci.setResponder(v -> {
+                    if (!v.isBlank()) c.geminiKey = v.trim();
+                });
+                addRenderableWidget(kunci);
             }
             case 1 -> {
                 saklar("HUD koordinat", () -> c.hudKoordinat, () -> c.hudKoordinat = !c.hudKoordinat);
@@ -128,6 +140,7 @@ final class PengaturanScreen extends Screen {
         Kaca.panel(g, kiri(), 32, 112, 166, 10);
         Kaca.panel(g, kiri() + 116, 32, 200, 166, 10);
         super.render(g, mouseX, mouseY, delta);
+        if (tab == 0) g.drawCenteredString(font, Suara.status, kiri() + 216, 176, 0xFFFFE08A);
         g.drawCenteredString(font, title, width / 2, 16, 0xFFFFFFFF);
     }
 
