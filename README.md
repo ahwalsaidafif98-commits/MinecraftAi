@@ -1,18 +1,18 @@
-# Yuki & Jarvis Ai (Fabric, Minecraft 1.21.11)
+# MineAi (Fabric, Minecraft 1.21.11)
 
 > Status: berhasil di-compile lewat GitHub Actions, belum dites di dalam game.
 
 ## Build jadi .jar
 Cara A (komputer): pasang JDK 25 dan Gradle 9.8.2, lalu di folder ini jalankan `gradle build`.
-Hasil: `build/libs/jarvis-3.4.0.jar` (jangan pakai yang berakhiran -sources).
+Hasil: `build/libs/mineai-3.5.0.jar` (jangan pakai yang berakhiran -sources).
 
 Cara B (tanpa pasang apa-apa): buat repository GitHub, upload SEMUA isi folder ini termasuk
-folder `.github`, buka tab Actions, tunggu selesai, unduh artifact `jarvis-mod`.
+folder `.github`, buka tab Actions, tunggu selesai, unduh artifact `mineai-mod`.
 
 Kalau build gagal, kirim pesan error lengkapnya.
 
 ## Pasang
-Folder `mods`: jarvis-3.4.0.jar, Fabric API untuk 1.21.11, dan (untuk voice) Simple Voice Chat
+Folder `mods`: mineai-3.5.0.jar, Fabric API untuk 1.21.11, dan (untuk voice) Simple Voice Chat
 untuk Fabric 1.21.11. Perlu Fabric Loader. Di server, Jarvis dipasang di server;
 Simple Voice Chat di server dan di setiap pemain.
 
@@ -56,7 +56,7 @@ Pemberian item mati di server; ubah "itemDiServer": true untuk menyalakan.
 Rumah dibangun di depanmu saat bilang selesai. Syarat bunuh: monster dimunculkan bergelombang (maks 5).
 
 ## Suara
-`yuki suara off` / `yuki suara on`. Volume: "volumeSuara" (0.0 - 1.0). Dengan Mod Menu: Mods > Jarvis Ai > tombol pengaturan.
+`yuki suara off` / `yuki suara on`. Volume: "volumeSuara" (0.0 - 1.0). Dengan Mod Menu: Mods > MineAi > tombol pengaturan.
 Menu Karakter AI & Suara: pilih Yuki atau Jarvis, suara, arahan jalan, volume. Menu HUD: koordinat, nama biome, dynamic island, warna kaca. Menu Particle: efek saat pukulan/tembakan kena.
 Menu Cosmetic: kepala, muka, badan, tangan, kaki, sepatu, sayap, topi (Natal, rubah, axolotl), boneka bahu; warna pink/kuning/biru/putih; tombol sembunyikan tampilan armor (hanya terlihat di layarmu; tekan F5).
 

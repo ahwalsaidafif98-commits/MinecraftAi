@@ -20,7 +20,7 @@ jobs:
           echo "jar: $JAR"
           javap -s -p -classpath "$JAR" net.minecraft.client.renderer.entity.player.AvatarRenderer | grep -A1 'extractRenderState' | tee target.txt
           grep -F '(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V' target.txt
-          OUT=$(ls build/libs/jarvis*.jar | grep -v sources | head -1)
+          OUT=$(ls build/libs/mineai*.jar | grep -v sources | head -1)
           echo "isi jar: $OUT"
           unzip -l "$OUT" | grep -iE 'mixin|refmap'
           unzip -p "$OUT" jarvis.mixins.json
@@ -28,5 +28,5 @@ jobs:
           javap -v -p -classpath "$OUT" id.jarvis.mixin.AvatarRendererMixin | grep -E 'method=|value=|class_[0-9]+|method_[0-9]+' | head -30
       - uses: actions/upload-artifact@v4
         with:
-          name: jarvis-mod
+          name: mineai-mod
           path: build/libs/*.jar

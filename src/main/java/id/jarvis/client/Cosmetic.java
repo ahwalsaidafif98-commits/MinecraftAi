@@ -19,11 +19,11 @@ import net.minecraft.resources.Identifier;
 /** Cosmetic dari balok-balok kecil pada model pemain. Hanya terlihat di layar sendiri. */
 final class Cosmetic extends RenderLayer<AvatarRenderState, PlayerModel> {
     static final String[] WARNA_NAMA = {"Biru neon", "Emas", "Ungu", "Merah", "Hijau", "Putih"};
-    private static final int[] WARNA = {0xFF35D6FF, 0xFFFFC933, 0xFFB46BFF, 0xFFFF4D5E, 0xFF52E58A, 0xFFF2F6FF};
+    static final int[] WARNA = {0xFF35D6FF, 0xFFFFC933, 0xFFB46BFF, 0xFFFF4D5E, 0xFF52E58A, 0xFFF2F6FF};
     private static final int GELAP = 0xFF1B2135;
     static final String[] TOPI_NAMA = {"Tidak ada", "Natal", "Rubah", "Axolotl"};
     static final String[] IMUT_NAMA = {"Pink", "Kuning", "Biru", "Putih"};
-    private static final int[] IMUT = {0xFFFF8FC4, 0xFFFFD84D, 0xFF6FB7FF, 0xFFF4F4F8};
+    static final int[] IMUT = {0xFFFF8FC4, 0xFFFFD84D, 0xFF6FB7FF, 0xFFF4F4F8};
     private static final int BULU = 0xFFFFFFFF;
     private static final int TERANG = 0xF000F0;
     private static final Identifier PUTIH = Identifier.fromNamespaceAndPath("jarvis", "putih.png");

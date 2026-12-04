@@ -9,7 +9,7 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
-/** Slider kaca dengan kelipatan tetap. */
+/** Slider dengan kelipatan tetap. */
 final class SliderKaca extends AbstractWidget {
     private final String nama;
     private final String satuan;
@@ -34,11 +34,12 @@ final class SliderKaca extends AbstractWidget {
     @Override
     protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float delta) {
         int nilai = Math.max(min, Math.min(maks, ambil.getAsInt()));
-        Kaca.panel(g, getX(), getY(), getWidth(), getHeight(), 8);
+        Kaca.bulat(g, getX(), getY(), getWidth(), getHeight(), 7, Tema.KARTU);
         int isi = 12 + (getWidth() - 12) * (nilai - min) / (maks - min);
-        Kaca.bulat(g, getX(), getY(), isi, getHeight(), 8, 0x50FFFFFF);
-        g.drawCenteredString(Minecraft.getInstance().font, nama + ": " + nilai + satuan,
-            getX() + getWidth() / 2, getY() + 6, 0xFFFFFFFF);
+        Kaca.bulat(g, getX(), getY(), isi, getHeight(), 7, Tema.TEPI);
+        String teks = nama + ": " + nilai + satuan;
+        var font = Minecraft.getInstance().font;
+        g.drawString(font, teks, getX() + (getWidth() - font.width(teks)) / 2, getY() + 6, Tema.TEKS, false);
     }
 
     private void geser(double mouseX) {
