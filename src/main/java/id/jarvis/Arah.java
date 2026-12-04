@@ -19,6 +19,16 @@ public final class Arah {
         return KATA[sektor(dx, dz, yaw)];
     }
 
+    /** Arah kasar untuk chat: melenceng sedikit tetap dianggap lurus. */
+    public static String ringkas(double dx, double dz, float yaw) {
+        return switch (sektor(dx, dz, yaw)) {
+            case 2, 3 -> "belok kanan";
+            case 4 -> "putar balik";
+            case 5, 6 -> "belok kiri";
+            default -> "maju terus";
+        };
+    }
+
     private static int sektor(double dx, double dz, float yaw) {
         double target = Math.toDegrees(Math.atan2(-dx, dz));
         return (int) Math.floorMod(Math.round((target - yaw) / 45.0), 8L);

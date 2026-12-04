@@ -92,6 +92,14 @@ public class JarvisMod implements ModInitializer {
             Actions.say(player, "Voice dimatikan.");
             return;
         }
+        if (lower.matches("(suara (off|mati)|diam|matikan suara)[.!?]?")) {
+            Actions.say(player, Actions.SUARA_MATI);
+            return;
+        }
+        if (lower.matches("(suara (on|nyala)|nyalakan suara)[.!?]?")) {
+            Actions.say(player, Actions.SUARA_NYALA);
+            return;
+        }
         if (lower.matches("status[.!?]?")) {
             Actions.say(player, "API key: " + (config.key().isEmpty() ? "BELUM diisi" : "terisi")
                 + ". Simple Voice Chat: " + (FabricLoader.getInstance().isModLoaded("voicechat") ? "ada" : "TIDAK ada")

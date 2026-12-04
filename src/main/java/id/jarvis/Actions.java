@@ -53,6 +53,10 @@ public final class Actions {
     /** Dipakai juga oleh sisi pemain untuk mengenali balasan Jarvis */
     public static final String AWALAN = "[Jarvis Ai] ";
 
+    /** Sisi pemain mengenali dua kalimat ini untuk mematikan atau menyalakan suara */
+    public static final String SUARA_MATI = "Suara balasan dimatikan.";
+    public static final String SUARA_NYALA = "Suara balasan dinyalakan.";
+
     private Actions() {
     }
 

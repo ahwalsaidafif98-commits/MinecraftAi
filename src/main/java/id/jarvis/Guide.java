@@ -29,8 +29,8 @@ public final class Guide {
     }
 
     /** Jeda minimal antar pesan arah, dan pengingat kalau arahnya tidak berubah */
-    private static final long JEDA = 3000;
-    private static final long PENGINGAT = 15000;
+    private static final long JEDA = 8000;
+    private static final long PENGINGAT = 30000;
 
     private static final Map<UUID, Tujuan> AKTIF = new ConcurrentHashMap<>();
     private static final int SAMPAI = 8;
@@ -84,7 +84,7 @@ public final class Guide {
                 + tujuan.nama + " - " + (int) jarak + " blok"), true);
 
             // arahan di chat: saat arah berubah, atau sebagai pengingat
-            String arah = Arah.kata(dx, dz, player.getYRot());
+            String arah = Arah.ringkas(dx, dz, player.getYRot());
             long lewat = System.currentTimeMillis() - tujuan.waktuTerakhir;
             if (lewat >= PENGINGAT || (lewat >= JEDA && !arah.equals(tujuan.arahTerakhir))) {
                 Actions.say(player, "Dari arah kamu sekarang: " + arah + " (" + (int) jarak + " blok lagi).");

@@ -18,6 +18,8 @@ public class Config {
     public int maksJumlahItem = 64;
     /** Jarvis membacakan jawabannya (text-to-speech sistem) */
     public boolean balasSuara = true;
+    /** 0.0 sampai 1.0 */
+    public float volumeSuara = 0.6F;
     /** Pemberian item di server khusus (dedicated). Singleplayer selalu boleh. */
     public boolean itemDiServer = false;
     /** Harga khusus per item, contoh: {"minecraft:diamond": 150} */
@@ -37,6 +39,14 @@ public class Config {
             System.err.println("[Jarvis] Config rusak, pakai bawaan: " + e.getMessage());
         }
         return new Config();
+    }
+
+    public void save(Path file) {
+        try {
+            Files.writeString(file, new GsonBuilder().setPrettyPrinting().create().toJson(this));
+        } catch (Exception e) {
+            System.err.println("[Jarvis] Config tidak tersimpan: " + e.getMessage());
+        }
     }
 
     public String key() {

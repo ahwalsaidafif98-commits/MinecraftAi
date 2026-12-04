@@ -7,6 +7,7 @@ import id.jarvis.Ucapan;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.resources.Identifier;
 
 /** Sisi pemain: balasan suara dan dynamic island. */
@@ -20,6 +21,14 @@ public class JarvisClient implements ClientModInitializer {
             String text = message.getString();
             if (overlay || !text.startsWith(Actions.AWALAN)) return;
             String isi = text.substring(Actions.AWALAN.length());
+            // pesan penunjuk jalan dan progres cukup di chat: tanpa suara, tanpa island
+            if (isi.startsWith("Dari arah kamu") || isi.startsWith("Kamu sudah di titik")
+                || isi.startsWith("Progres:")) return;
+            if (isi.equals(Actions.SUARA_MATI) || isi.equals(Actions.SUARA_NYALA)) {
+                JarvisMod.config.balasSuara = isi.equals(Actions.SUARA_NYALA);
+                JarvisMod.config.save(FabricLoader.getInstance().getConfigDir().resolve("jarvis.json"));
+                if (narrator != null && !JarvisMod.config.balasSuara) narrator.clear();
+            }
             Island.show(isi);
             String ucapan = Ucapan.rapikan(isi);
             if (ucapan != null && JarvisMod.config.balasSuara) speak(ucapan);
@@ -30,7 +39,7 @@ public class JarvisClient implements ClientModInitializer {
     private static void speak(String text) {
         try {
             if (narrator == null) narrator = Narrator.getNarrator();
-            if (narrator.active()) narrator.say(text, true, 1.0F);
+            if (narrator.active()) narrator.say(text, true, Math.max(0F, Math.min(1F, JarvisMod.config.volumeSuara)));
             else System.err.println("[Jarvis] Text-to-speech sistem tidak tersedia.");
         } catch (Throwable e) {
             System.err.println("[Jarvis] suara: " + e);
