@@ -16,6 +16,8 @@ public class Config {
     public String modelSuara = "whisper-large-v3-turbo";
     public String bahasaSuara = "id";
     public int maksJumlahItem = 64;
+    /** Jarvis membacakan jawabannya (text-to-speech sistem) */
+    public boolean balasSuara = true;
     /** Harga khusus per item, contoh: {"minecraft:diamond": 150} */
     public Map<String, Integer> harga = new HashMap<>();
 

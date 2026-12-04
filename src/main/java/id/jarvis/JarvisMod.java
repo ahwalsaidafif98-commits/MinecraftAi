@@ -1,5 +1,7 @@
 package id.jarvis;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -12,6 +14,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.message.v1.ServerMessageEvents;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -26,14 +29,19 @@ public class JarvisMod implements ModInitializer {
     private static final Map<UUID, Long> LAST_CALL = new ConcurrentHashMap<>();
     /** Pemain yang mengizinkan suaranya didengar */
     static final Set<UUID> VOICE_ON = ConcurrentHashMap.newKeySet();
+    /** Untuk "jarvis status" */
+    static final Map<UUID, Integer> PAKET_SUARA = new ConcurrentHashMap<>();
+    private static final Map<UUID, String> TERAKHIR = new ConcurrentHashMap<>();
 
     @Override
     public void onInitialize() {
         config = Config.load(FabricLoader.getInstance().getConfigDir().resolve("jarvis.json"));
+        loadVoice();
         ServerLifecycleEvents.SERVER_STARTED.register(s -> server = s);
         ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
             server = null;
-            VOICE_ON.clear();
+            PAKET_SUARA.clear();
+            TERAKHIR.clear();
             Actions.reset();
             Guide.reset();
         });
@@ -63,6 +71,7 @@ public class JarvisMod implements ModInitializer {
         String lower = command.toLowerCase().trim();
         if (lower.equals("voice on")) {
             VOICE_ON.add(id);
+            saveVoice();
             Actions.say(player, config.key().isEmpty()
                 ? "Voice butuh apiKey di config/jarvis.json."
                 : "Aku mendengarkan. Ucapanmu dikirim ke layanan AI untuk diubah jadi teks. "
@@ -71,7 +80,16 @@ public class JarvisMod implements ModInitializer {
         }
         if (lower.equals("voice off")) {
             VOICE_ON.remove(id);
+            saveVoice();
             Actions.say(player, "Voice dimatikan.");
+            return;
+        }
+        if (lower.matches("status[.!?]?")) {
+            Actions.say(player, "API key: " + (config.key().isEmpty() ? "BELUM diisi" : "terisi")
+                + ". Simple Voice Chat: " + (FabricLoader.getInstance().isModLoaded("voicechat") ? "ada" : "TIDAK ada")
+                + ". Mode voice: " + (VOICE_ON.contains(id) ? "aktif" : "MATI (ketik jarvis voice on)")
+                + ". Paket mikrofon diterima: " + PAKET_SUARA.getOrDefault(id, 0)
+                + ". Terakhir: " + TERAKHIR.getOrDefault(id, "belum ada ucapan"));
             return;
         }
         if (command.isEmpty()) {
@@ -120,11 +138,21 @@ public class JarvisMod implements ModInitializer {
     static void onSpeech(UUID id, byte[] wav) {
         MinecraftServer s = server;
         Config c = config;
-        if (s == null || c.key().isEmpty()) return;
+        if (s == null) return;
+        if (c.key().isEmpty()) {
+            tell(s, id, "Aku dengar suaramu, tapi apiKey di config/jarvis.json belum diisi.", false);
+            return;
+        }
         WORKERS.execute(() -> {
             try {
-                String command = Parser.stripName(Ai.transcribe(c, wav), c.namaAi);
-                if (command == null) return; // tidak memanggil nama AI
+                String heard = Ai.transcribe(c, wav).trim();
+                TERAKHIR.put(id, "terdengar \"" + heard + "\"");
+                String command = Parser.stripNameSuara(heard, c.namaAi);
+                if (command == null) {
+                    // di atas hotbar saja, supaya obrolan biasa tidak memenuhi chat
+                    tell(s, id, "Terdengar: \"" + heard + "\" (awali dengan Jarvis)", true);
+                    return;
+                }
                 s.execute(() -> {
                     ServerPlayer p = s.getPlayerList().getPlayer(id);
                     if (p == null) return;
@@ -133,7 +161,43 @@ public class JarvisMod implements ModInitializer {
                 });
             } catch (Exception e) {
                 System.err.println("[Jarvis] voice: " + e);
+                TERAKHIR.put(id, "gagal: " + e.getMessage());
+                tell(s, id, "Gagal mengubah suara jadi teks: " + e.getMessage(), false);
             }
         });
+    }
+
+    private static void tell(MinecraftServer s, UUID id, String text, boolean overlay) {
+        s.execute(() -> {
+            ServerPlayer p = s.getPlayerList().getPlayer(id);
+            if (p == null) return;
+            if (overlay) p.displayClientMessage(Component.literal(text), true);
+            else Actions.say(p, text);
+        });
+    }
+
+    /** Pilihan voice on disimpan supaya tidak perlu diketik ulang setelah restart */
+    private static Path voiceFile() {
+        return FabricLoader.getInstance().getConfigDir().resolve("jarvis-voice.txt");
+    }
+
+    private static void loadVoice() {
+        try {
+            if (!Files.exists(voiceFile())) return;
+            for (String line : Files.readAllLines(voiceFile())) {
+                if (!line.isBlank()) VOICE_ON.add(UUID.fromString(line.trim()));
+            }
+        } catch (Exception e) {
+            System.err.println("[Jarvis] " + e);
+        }
+    }
+
+    private static void saveVoice() {
+        try {
+            Files.createDirectories(voiceFile().getParent());
+            Files.write(voiceFile(), VOICE_ON.stream().map(UUID::toString).toList());
+        } catch (Exception e) {
+            System.err.println("[Jarvis] " + e);
+        }
     }
 }

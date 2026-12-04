@@ -55,6 +55,7 @@ public class Voice implements VoicechatPlugin {
         if (!JarvisMod.VOICE_ON.contains(id)) return;
         byte[] opus = event.getPacket().getOpusEncodedData();
         if (opus.length == 0) return;
+        JarvisMod.PAKET_SUARA.merge(id, 1, Integer::sum);
 
         Rekaman r = recordings.computeIfAbsent(id, k -> new Rekaman());
         synchronized (r) {

@@ -1,10 +1,10 @@
-# Jarvis AI (Fabric, Minecraft 1.21.11)
+# Jarvis Ai (Fabric, Minecraft 1.21.11)
 
 > Status: berhasil di-compile lewat GitHub Actions, belum dites di dalam game.
 
 ## Build jadi .jar
 Cara A (komputer): pasang JDK 25 dan Gradle 9.8.2, lalu di folder ini jalankan `gradle build`.
-Hasil: `build/libs/jarvis-1.2.0.jar` (jangan pakai yang berakhiran -sources).
+Hasil: `build/libs/jarvis-1.3.0.jar` (jangan pakai yang berakhiran -sources).
 
 Cara B (tanpa pasang apa-apa): buat repository GitHub, upload SEMUA isi folder ini termasuk
 folder `.github`, buka tab Actions, tunggu selesai, unduh artifact `jarvis-mod`.
@@ -12,7 +12,7 @@ folder `.github`, buka tab Actions, tunggu selesai, unduh artifact `jarvis-mod`.
 Kalau build gagal, kirim pesan error lengkapnya.
 
 ## Pasang
-Folder `mods`: jarvis-1.2.0.jar, Fabric API untuk 1.21.11, dan (untuk voice) Simple Voice Chat
+Folder `mods`: jarvis-1.3.0.jar, Fabric API untuk 1.21.11, dan (untuk voice) Simple Voice Chat
 untuk Fabric 1.21.11. Perlu Fabric Loader. Di server, Jarvis dipasang di server;
 Simple Voice Chat di server dan di setiap pemain.
 
@@ -29,7 +29,11 @@ lalu restart. Jangan bagikan file itu.
 - jarvis apa bahan untuk membuat beacon?   (butuh apiKey)
 
 Voice: ketik `jarvis voice on`, lalu bicara: "Jarvis, carikan desa terdekat".
-Matikan dengan `jarvis voice off`. Jarvis menjawab lewat teks.
+Matikan dengan `jarvis voice off`. Pilihan voice on tersimpan. Kalau tidak dijawab, ketik `jarvis status`.
+
+## Suara dan dynamic island
+Mod harus terpasang di game pemain (bukan hanya di server). Jawaban dibacakan oleh text-to-speech
+sistem operasi (matikan dengan "balasSuara": false). Logatnya tergantung suara yang terpasang.
 
 ## Penunjuk jalan
 Setelah biome/structure ketemu, muncul jejak partikel di depanmu panah dan jarak di atas hotbar, dan arahan di chat

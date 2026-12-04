@@ -46,6 +46,33 @@ public final class Parser {
         return m.matches() ? m.group(1).trim() : null;
     }
 
+    private static final Pattern AWAL_SUARA = Pattern.compile(
+        "^\\W*(?:(?:hai|halo|hallo|hey|hei|eh|ok|oke)\\W+)?(\\p{L}+)\\W*(.*)$",
+        Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
+
+    /** Seperti stripName, tapi memaklumi salah dengar: jarwis, javis, jervis, "jar vis", dll. */
+    public static String stripNameSuara(String ucapan, String nama) {
+        String n = nama.toLowerCase(Locale.ROOT);
+        String t = ucapan.trim();
+        if (n.equals("jarvis")) t = t.replaceFirst("(?i)\\b(jar[ -]vis|charvis|djarvis)\\b", "jarvis");
+        String tepat = stripName(t, nama);
+        if (tepat != null) return tepat;
+        Matcher m = AWAL_SUARA.matcher(t);
+        return m.matches() && n.length() >= 5 && mirip(m.group(1).toLowerCase(Locale.ROOT), n)
+            ? m.group(2).trim() : null;
+    }
+
+    /** Beda paling banyak satu huruf (ganti, tambah, atau hilang) */
+    private static boolean mirip(String a, String b) {
+        if (Math.abs(a.length() - b.length()) > 1) return false;
+        int i = 0;
+        while (i < a.length() && i < b.length() && a.charAt(i) == b.charAt(i)) i++;
+        int sa = a.length() - i;
+        int sb = b.length() - i;
+        if (sa == 0 || sb == 0) return true;
+        return a.substring(i + (sa >= sb ? 1 : 0)).equals(b.substring(i + (sb >= sa ? 1 : 0)));
+    }
+
     public static Intent parse(String text) {
         String t = text.toLowerCase(Locale.ROOT).replaceAll("[.!?,]+", " ").replaceAll("\\s+", " ").trim();
         if (t.matches("(ya |iya )?(setuju|terima|deal)")) return new Intent("setuju", "", 0, "");

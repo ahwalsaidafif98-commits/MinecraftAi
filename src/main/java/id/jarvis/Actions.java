@@ -37,11 +37,14 @@ public final class Actions {
     private static final Map<UUID, Tawaran> TAWARAN = new ConcurrentHashMap<>();
     private static final Random RANDOM = new Random();
 
+    /** Dipakai juga oleh sisi pemain untuk mengenali balasan Jarvis */
+    public static final String AWALAN = "[Jarvis Ai] ";
+
     private Actions() {
     }
 
     public static void say(ServerPlayer player, String text) {
-        player.sendSystemMessage(Component.literal("[" + JarvisMod.config.namaAi + "] " + text));
+        player.sendSystemMessage(Component.literal(AWALAN + text));
     }
 
     public static void run(ServerPlayer player, Intent intent) {
