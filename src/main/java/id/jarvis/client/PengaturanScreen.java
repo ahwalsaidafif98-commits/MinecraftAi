@@ -5,6 +5,7 @@ import id.jarvis.JarvisMod;
 import java.util.function.Supplier;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -25,14 +26,34 @@ final class PengaturanScreen extends Screen {
         baris = 0;
         tombol(() -> "Balasan suara: " + nyala(c.balasSuara), () -> c.balasSuara = !c.balasSuara);
         tombol(() -> "Bacakan arahan jalan: " + nyala(c.bacaArahan), () -> c.bacaArahan = !c.bacaArahan);
-        // 20% sampai 100%, lalu kembali ke awal
-        tombol(() -> "Volume suara: " + Math.round(c.volumeSuara * 100) + "%", () -> {
-            int persen = Math.round(c.volumeSuara * 100) + 20;
-            c.volumeSuara = (persen > 100 ? 20 : persen) / 100F;
-        });
+        addRenderableWidget(new Volume(width / 2 - 100, 40 + baris++ * 24));
         tombol(() -> "Dynamic island: " + nyala(c.dynamicIsland), () -> c.dynamicIsland = !c.dynamicIsland);
         addRenderableWidget(Button.builder(Component.literal("Selesai"), b -> onClose())
             .bounds(width / 2 - 100, 40 + baris * 24 + 12, 200, 20).build());
+    }
+
+    /** Slider 10% sampai 100%, naik per 10 */
+    private static final class Volume extends AbstractSliderButton {
+        Volume(int x, int y) {
+            super(x, y, 200, 20, Component.empty(),
+                (Math.max(10, Math.min(100, JarvisMod.config.volumeSuara * 100)) - 10) / 90.0);
+            updateMessage();
+        }
+
+        private int persen() {
+            return 10 + (int) Math.round(value * 9) * 10;
+        }
+
+        @Override
+        protected void updateMessage() {
+            setMessage(Component.literal("Volume suara: " + persen() + "%"));
+        }
+
+        @Override
+        protected void applyValue() {
+            JarvisMod.config.volumeSuara = persen() / 100F;
+            value = (persen() - 10) / 90.0; // tombol geser menempel di kelipatan 10
+        }
     }
 
     private static String nyala(boolean v) {
