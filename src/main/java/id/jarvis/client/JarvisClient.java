@@ -4,8 +4,6 @@ import id.jarvis.Actions;
 import id.jarvis.JarvisMod;
 import id.jarvis.Ucapan;
 import net.fabricmc.api.ClientModInitializer;
-import net.minecraft.client.renderer.entity.player.AvatarRenderer;
-import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -19,9 +17,6 @@ public class JarvisClient implements ClientModInitializer {
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("jarvis", "island"), Island::render);
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("jarvis", "info"), Hud::render);
         ClientTickEvents.END_CLIENT_TICK.register(Efek::tick);
-        LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
-            if (renderer instanceof AvatarRenderer<?> pemain) helper.register(new Cosmetic(pemain));
-        });
         // pesan penunjuk di atas hotbar dipindahkan ke dynamic island
         ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> {
             String arah = overlay ? Ucapan.arah(message.getString()) : null;

@@ -4,7 +4,7 @@
 
 ## Build jadi .jar
 Cara A (komputer): pasang JDK 25 dan Gradle 9.8.2, lalu di folder ini jalankan `gradle build`.
-Hasil: `build/libs/mineai-3.6.0.jar` (jangan pakai yang berakhiran -sources).
+Hasil: `build/libs/mineai-3.7.0.jar` (jangan pakai yang berakhiran -sources).
 
 Cara B (tanpa pasang apa-apa): buat repository GitHub, upload SEMUA isi folder ini termasuk
 folder `.github`, buka tab Actions, tunggu selesai, unduh artifact `mineai-mod`.
@@ -12,7 +12,7 @@ folder `.github`, buka tab Actions, tunggu selesai, unduh artifact `mineai-mod`.
 Kalau build gagal, kirim pesan error lengkapnya.
 
 ## Pasang
-Folder `mods`: mineai-3.6.0.jar, Fabric API untuk 1.21.11, dan (untuk voice) Simple Voice Chat
+Folder `mods`: mineai-3.7.0.jar, Fabric API untuk 1.21.11, dan (untuk voice) Simple Voice Chat
 untuk Fabric 1.21.11. Perlu Fabric Loader. Di server, Jarvis dipasang di server;
 Simple Voice Chat di server dan di setiap pemain.
 
@@ -57,11 +57,10 @@ Rumah dibangun di depanmu saat bilang selesai. Syarat bunuh: monster dimunculkan
 
 ## Suara
 `yuki suara off` / `yuki suara on`. Volume: "volumeSuara" (0.0 - 1.0). Dengan Mod Menu: Mods > MineAi > tombol pengaturan.
-Menu Karakter AI & Suara: pilih Yuki atau Jarvis, suara, arahan jalan, volume. Menu HUD: koordinat, nama biome, dynamic island, warna kaca. Menu Particle: efek saat pukulan/tembakan kena.
-Menu Cosmetic: kepala, muka, badan, tangan, kaki, sepatu, sayap, topi (Natal, rubah, axolotl), boneka bahu; warna pink/kuning/biru/putih; tombol sembunyikan tampilan armor (hanya terlihat di layarmu; tekan F5).
+Menu General: karakter AI (Yuki/Jarvis), HUD koordinat, nama biome, dynamic island, warna kaca, particle.
 
 ## Suara Yuki
-Tempel API key dari Google AI Studio di menu Karakter AI & Suara, lalu tekan "Tes suara".
+Tutup game, lalu isi "geminiKey" di config/jarvis.json dengan API key dari Google AI Studio.
 Teks balasan dikirim ke Google untuk dijadikan suara. Tanpa key: suara sistem.
 Ganti "suaraNama" (mis. Leda, Zephyr, Aoede) atau "gayaSuara" sesuai selera.
 
