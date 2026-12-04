@@ -32,6 +32,7 @@ public class Config {
     public boolean cosTangan;
     public boolean cosKaki;
     public boolean cosSepatu;
+    public boolean cosSayap;
     public int warnaCosmetic = 0;
     /** 0.0 sampai 1.0 */
     public float volumeSuara = 0.6F;

@@ -62,14 +62,17 @@ final class PengaturanScreen extends Screen {
                 slider("Jumlah", "", 5, 40, 5, () -> c.jumlahParticle, v -> c.jumlahParticle = v);
             }
             default -> {
-                saklar("Kepala (mahkota)", () -> c.cosKepala, () -> c.cosKepala = !c.cosKepala);
-                saklar("Muka (visor)", () -> c.cosMuka, () -> c.cosMuka = !c.cosMuka);
-                saklar("Badan (inti energi)", () -> c.cosBadan, () -> c.cosBadan = !c.cosBadan);
-                saklar("Tangan (gelang)", () -> c.cosTangan, () -> c.cosTangan = !c.cosTangan);
-                saklar("Kaki (pelindung)", () -> c.cosKaki, () -> c.cosKaki = !c.cosKaki);
-                saklar("Sepatu", () -> c.cosSepatu, () -> c.cosSepatu = !c.cosSepatu);
-                tombol(() -> "Warna: " + nama(Cosmetic.WARNA_NAMA, c.warnaCosmetic),
-                    () -> c.warnaCosmetic = (c.warnaCosmetic + 1) % Cosmetic.WARNA_NAMA.length);
+                // dua kolom supaya muat di layar kecil
+                kecil("Kepala", () -> c.cosKepala, () -> c.cosKepala = !c.cosKepala);
+                kecil("Muka", () -> c.cosMuka, () -> c.cosMuka = !c.cosMuka);
+                kecil("Badan", () -> c.cosBadan, () -> c.cosBadan = !c.cosBadan);
+                kecil("Tangan", () -> c.cosTangan, () -> c.cosTangan = !c.cosTangan);
+                kecil("Kaki", () -> c.cosKaki, () -> c.cosKaki = !c.cosKaki);
+                kecil("Sepatu", () -> c.cosSepatu, () -> c.cosSepatu = !c.cosSepatu);
+                kecil("Sayap", () -> c.cosSayap, () -> c.cosSayap = !c.cosSayap);
+                addRenderableWidget(new TombolKaca(kiri() + 96 + 105, 38 + 3 * 22, 101,
+                    () -> nama(Cosmetic.WARNA_NAMA, c.warnaCosmetic),
+                    () -> c.warnaCosmetic = (c.warnaCosmetic + 1) % Cosmetic.WARNA_NAMA.length));
             }
         }
 
@@ -90,6 +93,12 @@ final class PengaturanScreen extends Screen {
 
     private void saklar(String label, BooleanSupplier nilai, Runnable ubah) {
         tombol(() -> label + ": " + (nilai.getAsBoolean() ? "Nyala" : "Mati"), ubah);
+    }
+
+    private void kecil(String label, BooleanSupplier nilai, Runnable ubah) {
+        int nomor = baris++;
+        addRenderableWidget(new TombolKaca(kiri() + 96 + nomor % 2 * 105, 38 + nomor / 2 * 22, 101,
+            () -> label + ": " + (nilai.getAsBoolean() ? "Nyala" : "Mati"), ubah));
     }
 
     private void slider(String nama, String satuan, int min, int maks, int langkah,

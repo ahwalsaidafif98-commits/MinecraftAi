@@ -2,6 +2,7 @@ package id.jarvis.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
 import id.jarvis.Config;
 import id.jarvis.JarvisMod;
 import net.minecraft.client.Minecraft;
@@ -35,6 +36,29 @@ final class Cosmetic extends RenderLayer<AvatarRenderState, PlayerModel> {
         Config c = JarvisMod.config;
         int w = WARNA[Math.floorMod(c.warnaCosmetic, WARNA.length)];
         PlayerModel m = getParentModel();
+
+        if (c.cosSayap) {
+            // mengepak pelan
+            float kepak = 28F + 18F * (float) Math.sin(state.ageInTicks * 0.12F);
+            for (int sisi : new int[] {-1, 1}) {
+                pose.pushPose();
+                m.body.translateAndRotate(pose);
+                pose.translate(sisi / 16F, 2F / 16F, 2.8F / 16F);
+                pose.mulPose(Axis.YP.rotationDegrees(-sisi * kepak));
+                // tulang atas naik ke ujung, bulu-bulu menjuntai di bawahnya
+                for (int i = 0; i < 7; i++) {
+                    float dekat = i * 2.4F;
+                    float jauh = dekat + 2.2F;
+                    float atas = -i * 1.1F;
+                    float panjang = 6F + (i < 4 ? i * 1.8F : (7 - i) * 2F);
+                    sayap(pose, nodes, TERANG, w, sisi * dekat, atas, sisi * jauh, atas + 1.4F);
+                    sayap(pose, nodes, light, GELAP, sisi * dekat, atas + 1.4F, sisi * jauh, atas + panjang);
+                    sayap(pose, nodes, TERANG, w, sisi * (dekat + 0.6F), atas + panjang,
+                        sisi * (jauh - 0.6F), atas + panjang + 1.2F);
+                }
+                pose.popPose();
+            }
+        }
 
         // koordinat dalam piksel model: y ke bawah positif, depan = z negatif
         if (c.cosKepala) { // mahkota
@@ -78,6 +102,17 @@ final class Cosmetic extends RenderLayer<AvatarRenderState, PlayerModel> {
                               float x1, float y1, float z1, float x2, float y2, float z2) {
         pose.pushPose();
         bagian.translateAndRotate(pose);
+        balok(pose, nodes, light, warna, x1, y1, z1, x2, y2, z2);
+        pose.popPose();
+    }
+
+    private static void sayap(PoseStack pose, SubmitNodeCollector nodes, int light, int warna,
+                              float x1, float y1, float x2, float y2) {
+        balok(pose, nodes, light, warna, Math.min(x1, x2), y1, -0.3F, Math.max(x1, x2), y2, 0.3F);
+    }
+
+    private static void balok(PoseStack pose, SubmitNodeCollector nodes, int light, int warna,
+                              float x1, float y1, float z1, float x2, float y2, float z2) {
         float a = x1 / 16F, b = y1 / 16F, d = z1 / 16F, e = x2 / 16F, f = y2 / 16F, g = z2 / 16F;
         nodes.submitCustomGeometry(pose, RenderTypes.entityCutoutNoCull(PUTIH), (p, v) -> {
             sisi(p, v, light, warna, 0, -1, 0, a, b, d, e, b, d, e, b, g, a, b, g);
@@ -87,7 +122,6 @@ final class Cosmetic extends RenderLayer<AvatarRenderState, PlayerModel> {
             sisi(p, v, light, warna, -1, 0, 0, a, b, d, a, f, d, a, f, g, a, b, g);
             sisi(p, v, light, warna, 1, 0, 0, e, b, d, e, f, d, e, f, g, e, b, g);
         });
-        pose.popPose();
     }
 
     private static void sisi(PoseStack.Pose p, VertexConsumer v, int light, int warna, float nx, float ny, float nz,
