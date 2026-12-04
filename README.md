@@ -4,7 +4,7 @@
 
 ## Build jadi .jar
 Cara A (komputer): pasang JDK 25 dan Gradle 9.8.2, lalu di folder ini jalankan `gradle build`.
-Hasil: `build/libs/jarvis-1.8.0.jar` (jangan pakai yang berakhiran -sources).
+Hasil: `build/libs/jarvis-1.9.0.jar` (jangan pakai yang berakhiran -sources).
 
 Cara B (tanpa pasang apa-apa): buat repository GitHub, upload SEMUA isi folder ini termasuk
 folder `.github`, buka tab Actions, tunggu selesai, unduh artifact `jarvis-mod`.
@@ -12,7 +12,7 @@ folder `.github`, buka tab Actions, tunggu selesai, unduh artifact `jarvis-mod`.
 Kalau build gagal, kirim pesan error lengkapnya.
 
 ## Pasang
-Folder `mods`: jarvis-1.8.0.jar, Fabric API untuk 1.21.11, dan (untuk voice) Simple Voice Chat
+Folder `mods`: jarvis-1.9.0.jar, Fabric API untuk 1.21.11, dan (untuk voice) Simple Voice Chat
 untuk Fabric 1.21.11. Perlu Fabric Loader. Di server, Jarvis dipasang di server;
 Simple Voice Chat di server dan di setiap pemain.
 
@@ -51,7 +51,7 @@ Pemberian item mati di server; ubah "itemDiServer": true untuk menyalakan.
 - jarvis buatkan rumah sakura besar   (gaya: kayu, batu, modern, sakura, gurun; kecil/sedang/besar)
 - jarvis resep piston
 - jarvis buatkan farm tebu   (gandum, wortel, kentang, bit, semangka, labu, tebu, kaktus, netherwart,
-  sapi, domba, babi, ayam; dipanen manual)
+  sapi, domba, babi, ayam, daging; dipanen manual)
 Rumah dibangun di depanmu saat bilang selesai. Syarat bunuh: monster dimunculkan bergelombang (maks 5).
 
 ## Pengaturan

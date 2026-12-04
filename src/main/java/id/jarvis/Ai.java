@@ -27,7 +27,7 @@ public final class Ai {
         - "rumah": minta dibuatkan rumah. target = salah satu: kayu, batu, modern, sakura, gurun
           (pilih yang paling mirip permintaan). jumlah = 1 kecil, 2 sedang, 3 besar.
         - "farm": minta dibuatkan farm, ladang, atau kandang. target = salah satu: gandum, wortel, kentang,
-          bit, semangka, labu, tebu, kaktus, netherwart, sapi, domba, babi, ayam. Kalau yang diminta
+          bit, semangka, labu, tebu, kaktus, netherwart, sapi, domba, babi, ayam, daging (farm daging). Kalau yang diminta
           tidak ada di daftar (mis. iron farm), isi target dengan nama itu apa adanya, jangan diganti.
         - "resep": tanya cara crafting satu item. target = id item vanilla.
         - "setuju", "selesai", "batal": menanggapi syarat yang sedang ditawarkan.

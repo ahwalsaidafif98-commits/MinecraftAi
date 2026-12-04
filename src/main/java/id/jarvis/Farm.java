@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.state.BlockState;
 /** Farm 9x9 di depan pemain. Dipanen manual. Tidak menimpa bangunan yang sudah ada. */
 public final class Farm implements Hadiah {
     private static final List<String> JENIS = List.of("gandum", "wortel", "kentang", "bit", "semangka", "labu",
-        "tebu", "kaktus", "netherwart", "sapi", "domba", "babi", "ayam");
+        "tebu", "kaktus", "netherwart", "sapi", "domba", "babi", "ayam", "daging");
     private static final int R = 4;
 
     private final String jenis;
@@ -44,28 +44,31 @@ public final class Farm implements Hadiah {
             case "sheep" -> "domba";
             case "pig" -> "babi";
             case "chicken" -> "ayam";
+            case "meat" -> "daging";
             default -> n;
         };
         return JENIS.contains(n) ? new Farm(n) : null;
     }
 
     public int nilai() {
-        return jenis.equals("netherwart") ? 900 : 600;
+        return jenis.equals("netherwart") || jenis.equals("daging") ? 900 : 600;
     }
 
-    private EntityType<?> hewan() {
+    /** Hewan isi kandang; kosong berarti farm tanaman */
+    private List<EntityType<?>> hewan() {
         return switch (jenis) {
-            case "sapi" -> EntityType.COW;
-            case "domba" -> EntityType.SHEEP;
-            case "babi" -> EntityType.PIG;
-            case "ayam" -> EntityType.CHICKEN;
-            default -> null;
+            case "sapi" -> List.of(EntityType.COW);
+            case "domba" -> List.of(EntityType.SHEEP);
+            case "babi" -> List.of(EntityType.PIG);
+            case "ayam" -> List.of(EntityType.CHICKEN);
+            case "daging" -> List.of(EntityType.COW, EntityType.PIG, EntityType.CHICKEN);
+            default -> List.of();
         };
     }
 
     @Override
     public String nama() {
-        return (hewan() != null ? "kandang " : "farm ") + jenis;
+        return (jenis.equals("daging") || hewan().isEmpty() ? "farm " : "kandang ") + jenis;
     }
 
     private BlockPos pusat(ServerPlayer player) {
@@ -107,7 +110,7 @@ public final class Farm implements Hadiah {
             }
         }
 
-        if (hewan() != null) {
+        if (!hewan().isEmpty()) {
             for (BlockPos p : BlockPos.betweenClosed(c.offset(-R, 1, -R), c.offset(R, 1, R))) {
                 BlockState s = level.getBlockState(p);
                 if (s.is(Blocks.OAK_FENCE)) set(level, p.immutable(), s);
@@ -116,8 +119,13 @@ public final class Farm implements Hadiah {
             BlockPos gerbang = c.above().relative(hadap.getOpposite(), R);
             level.setBlock(gerbang, Blocks.OAK_FENCE_GATE.defaultBlockState()
                 .setValue(FenceGateBlock.FACING, hadap), 3);
-            for (int i = -1; i <= 1; i += 2) {
-                hewan().spawn(level, c.offset(i, 1, 0), EntitySpawnReason.COMMAND);
+            // sepasang tiap jenis supaya bisa dikembangbiakkan
+            int baris = -2;
+            for (EntityType<?> jenisHewan : hewan()) {
+                for (int i = -1; i <= 1; i += 2) {
+                    jenisHewan.spawn(level, c.offset(i, 1, baris), EntitySpawnReason.COMMAND);
+                }
+                baris += 2;
             }
         }
     }
