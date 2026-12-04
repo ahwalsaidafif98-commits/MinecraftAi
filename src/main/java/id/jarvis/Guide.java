@@ -16,10 +16,12 @@ public final class Guide {
         final String nama;
         final BlockPos pos;
         final String dimensi;
+        final boolean tahuY;
         String arahTerakhir = "";
         long waktuTerakhir;
 
-        Tujuan(String nama, BlockPos pos, String dimensi) {
+        Tujuan(String nama, BlockPos pos, String dimensi, boolean tahuY) {
+            this.tahuY = tahuY;
             this.nama = nama;
             this.pos = pos;
             this.dimensi = dimensi;
@@ -37,9 +39,9 @@ public final class Guide {
     private Guide() {
     }
 
-    public static void start(ServerPlayer player, String nama, BlockPos pos) {
+    public static void start(ServerPlayer player, String nama, BlockPos pos, boolean tahuY) {
         String dimensi = player.level().dimension().identifier().toString();
-        AKTIF.put(player.getUUID(), new Tujuan(nama, pos, dimensi));
+        AKTIF.put(player.getUUID(), new Tujuan(nama, pos, dimensi, tahuY));
     }
 
     public static boolean stop(UUID id) {
@@ -62,9 +64,19 @@ public final class Guide {
             double dz = tujuan.pos.getZ() + 0.5 - player.getZ();
             double jarak = Math.sqrt(dx * dx + dz * dz);
             if (jarak <= SAMPAI) {
-                AKTIF.remove(id);
-                Actions.say(player, "Kita sudah sampai di " + tujuan.nama
-                    + ". Kalau tidak kelihatan, mungkin ada di bawah tanah.");
+                int beda = tujuan.tahuY ? tujuan.pos.getY() - player.getBlockY() : 0;
+                if (Math.abs(beda) <= SAMPAI) {
+                    AKTIF.remove(id);
+                    Actions.say(player, "Kita sudah sampai di " + tujuan.nama + ".");
+                    return;
+                }
+                // posisi mendatar sudah pas, tinggal naik atau turun
+                String teks = (beda < 0 ? "Turun " : "Naik ") + Math.abs(beda) + " blok (ke Y=" + tujuan.pos.getY() + ")";
+                player.displayClientMessage(Component.literal(teks), true);
+                if (System.currentTimeMillis() - tujuan.waktuTerakhir >= PENGINGAT) {
+                    Actions.say(player, "Kamu sudah di titik X/Z-nya. " + teks + ". Jangan gali lurus ke bawah.");
+                    tujuan.waktuTerakhir = System.currentTimeMillis();
+                }
                 return;
             }
 

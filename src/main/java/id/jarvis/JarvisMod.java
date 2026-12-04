@@ -108,7 +108,7 @@ public class JarvisMod implements ModInitializer {
                 result = local != null ? local
                     : new Intent("ngobrol", "", 0, "AI sedang tidak bisa dihubungi. Cek log.");
             }
-            Intent intent = result;
+            Intent intent = Parser.koreksi(command, result);
             s.execute(() -> {
                 ServerPlayer p = s.getPlayerList().getPlayer(id);
                 if (p != null) Actions.run(p, intent);

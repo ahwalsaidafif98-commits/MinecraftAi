@@ -69,6 +69,19 @@ public final class Parser {
         return null;
     }
 
+    /** AI kadang menganggap "ancient city" sebagai biome deep_dark. Nama bangunan selalu berarti structure. */
+    public static Intent koreksi(String command, Intent intent) {
+        if (!intent.aksi().equals("biome") && !intent.aksi().equals("structure")) return intent;
+        String t = command.toLowerCase(Locale.ROOT).replace('_', ' ');
+        if (t.matches("(?s).*\\b(biome|bioma)\\b.*")) return intent;
+        String[][] bangunan = {{"ancient city", "ancient_city"}, {"kota kuno", "ancient_city"},
+            {"stronghold", "stronghold"}, {"mansion", "mansion"}, {"trial chamber", "trial_chambers"}};
+        for (String[] b : bangunan) {
+            if (t.contains(b[0])) return new Intent("structure", b[1], 0, intent.jawaban());
+        }
+        return intent;
+    }
+
     static String toId(String words) {
         String w = words.replaceAll("\\b(terdekat|paling dekat|dong|ya|ini|itu|tolong)\\b", " ")
             .replaceAll("\\s+", " ").trim();

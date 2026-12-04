@@ -20,7 +20,9 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
 
 /** Semua method di sini harus dipanggil di thread server. */
 public final class Actions {
@@ -83,7 +85,7 @@ public final class Actions {
         }
         Pair<BlockPos, Holder<Biome>> found = level.findClosestBiome3d(
             h -> wanted.stream().anyMatch(w -> w.value() == h.value()), player.blockPosition(), 6400, 32, 64);
-        report(player, "Biome " + q, found == null ? null : found.getFirst());
+        report(player, "Biome " + q, found == null ? null : found.getFirst(), true);
     }
 
     private static void structure(ServerPlayer player, String target) {
@@ -100,20 +102,33 @@ public final class Actions {
         }
         Pair<BlockPos, Holder<Structure>> found = level.getChunkSource().getGenerator()
             .findNearestMapStructure(level, HolderSet.direct(wanted), player.blockPosition(), 100, false);
-        report(player, "Structure " + q, found == null ? null : found.getFirst());
+        if (found == null) {
+            report(player, "Structure " + q, null, false);
+            return;
+        }
+        // Hasil pencarian hanya menunjuk chunk awal. Ambil posisi bangunan aslinya, termasuk Y.
+        BlockPos pos = found.getFirst();
+        StructureStart start = level.getChunk(pos.getX() >> 4, pos.getZ() >> 4, ChunkStatus.STRUCTURE_STARTS)
+            .getStartForStructure(found.getSecond().value());
+        if (start != null && start.isValid() && !start.getPieces().isEmpty()) {
+            // potongan pertama = pusat bangunan (alun-alun desa, pusat ancient city, dll.)
+            report(player, "Structure " + q, start.getPieces().get(0).getBoundingBox().getCenter(), true);
+        } else {
+            report(player, "Structure " + q, pos, false);
+        }
     }
 
-    private static void report(ServerPlayer player, String what, BlockPos pos) {
+    private static void report(ServerPlayer player, String what, BlockPos pos, boolean tahuY) {
         if (pos == null) {
             say(player, what + " tidak ketemu di sekitar sini. Mungkin ada di dimensi lain.");
             return;
         }
         int dx = pos.getX() - player.blockPosition().getX();
         int dz = pos.getZ() - player.blockPosition().getZ();
-        say(player, what + " terdekat: X=" + pos.getX() + " Z=" + pos.getZ()
+        say(player, what + " terdekat: X=" + pos.getX() + (tahuY ? " Y=" + pos.getY() : "") + " Z=" + pos.getZ()
             + " (sekitar " + (int) Math.sqrt((double) dx * dx + (double) dz * dz) + " blok). "
             + "Ikuti penunjuknya, atau bilang \"" + JarvisMod.config.namaAi + " stop\".");
-        Guide.start(player, what, pos);
+        Guide.start(player, what, pos, tahuY);
     }
 
     private static Item item(String id) {
