@@ -30,6 +30,7 @@ final class Island {
     }
 
     static void render(GuiGraphics g, DeltaTracker delta) {
+        if (!id.jarvis.JarvisMod.config.dynamicIsland) return;
         long t = System.currentTimeMillis() - mulai;
         if (text.isEmpty() || t > lama + BUKA) return;
 

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "jarvis",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "name": "Jarvis Ai",
   "icon": "assets/jarvis/icon.png",
   "description": "Asisten AI: cari biome/structure, minta item dengan syarat, lewat chat atau voice.",
@@ -9,6 +9,7 @@
   "entrypoints": {
     "main": ["id.jarvis.JarvisMod"],
     "client": ["id.jarvis.client.JarvisClient"],
+    "modmenu": ["id.jarvis.client.ModMenuJarvis"],
     "voicechat": ["id.jarvis.Voice"]
   },
   "depends": {

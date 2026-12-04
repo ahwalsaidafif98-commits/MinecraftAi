@@ -18,6 +18,8 @@ public class Config {
     public int maksJumlahItem = 64;
     /** Jarvis membacakan jawabannya (text-to-speech sistem) */
     public boolean balasSuara = true;
+    public boolean bacaArahan = true;
+    public boolean dynamicIsland = true;
     /** 0.0 sampai 1.0 */
     public float volumeSuara = 0.6F;
     /** Pemberian item di server khusus (dedicated). Singleplayer selalu boleh. */

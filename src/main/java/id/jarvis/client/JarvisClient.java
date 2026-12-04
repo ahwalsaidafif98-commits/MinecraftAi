@@ -22,8 +22,9 @@ public class JarvisClient implements ClientModInitializer {
             if (overlay || !text.startsWith(Actions.AWALAN)) return;
             String isi = text.substring(Actions.AWALAN.length());
             // pesan penunjuk jalan dan progres cukup di chat: tanpa suara, tanpa island
-            if (isi.startsWith("Dari arah kamu") || isi.startsWith("Kamu sudah di titik")
-                || isi.startsWith("Progres:")) return;
+            if (isi.startsWith("Progres:")) return;
+            boolean arahan = isi.startsWith("Dari arah kamu") || isi.startsWith("Kamu sudah di titik");
+            if (arahan && !(JarvisMod.config.balasSuara && JarvisMod.config.bacaArahan)) return;
             if (isi.equals(Actions.SUARA_MATI) || isi.equals(Actions.SUARA_NYALA)) {
                 JarvisMod.config.balasSuara = isi.equals(Actions.SUARA_NYALA);
                 JarvisMod.config.save(FabricLoader.getInstance().getConfigDir().resolve("jarvis.json"));
