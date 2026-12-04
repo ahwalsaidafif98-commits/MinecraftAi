@@ -51,7 +51,8 @@ public final class Actions {
     private static final Map<UUID, Intent> SARAN = new ConcurrentHashMap<>();
 
     /** Dipakai juga oleh sisi pemain untuk mengenali balasan Jarvis */
-    public static final String AWALAN = "[Yuki Ai] ";
+    public static final String AWALAN_YUKI = "[Yuki Ai] ";
+    public static final String AWALAN_JARVIS = "[Jarvis Ai] ";
 
     /** Sisi pemain mengenali dua kalimat ini untuk mematikan atau menyalakan suara */
     public static final String SUARA_MATI = "Suara balasan dimatikan.";
@@ -61,7 +62,7 @@ public final class Actions {
     }
 
     public static void say(ServerPlayer player, String text) {
-        player.sendSystemMessage(Component.literal(AWALAN + text));
+        player.sendSystemMessage(Component.literal((JarvisMod.config.jarvis() ? AWALAN_JARVIS : AWALAN_YUKI) + text));
     }
 
     public static void run(ServerPlayer player, Intent intent) {

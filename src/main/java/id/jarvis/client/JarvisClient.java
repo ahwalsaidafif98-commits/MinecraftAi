@@ -31,8 +31,9 @@ public class JarvisClient implements ClientModInitializer {
         });
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             String text = message.getString();
-            if (overlay || !text.startsWith(Actions.AWALAN)) return;
-            String isi = text.substring(Actions.AWALAN.length());
+            boolean jarvis = text.startsWith(Actions.AWALAN_JARVIS);
+            if (overlay || (!jarvis && !text.startsWith(Actions.AWALAN_YUKI))) return;
+            String isi = text.substring((jarvis ? Actions.AWALAN_JARVIS : Actions.AWALAN_YUKI).length());
             // pesan penunjuk jalan dan progres cukup di chat: tanpa suara, tanpa island
             if (isi.startsWith("Progres:")) return;
             boolean arahan = isi.startsWith("Dari arah kamu") || isi.startsWith("Kamu sudah di titik");
@@ -45,7 +46,7 @@ public class JarvisClient implements ClientModInitializer {
             }
             Island.show(isi);
             String ucapan = Ucapan.rapikan(isi);
-            if (ucapan != null && !bisu && JarvisMod.config.balasSuara) Suara.bicara(arahan ? ucapan.replaceFirst(", \\d+ blok lagi\\.$", "") : ucapan);
+            if (ucapan != null && !bisu && JarvisMod.config.balasSuara) Suara.bicara(arahan ? ucapan.replaceFirst(", \\d+ blok lagi\\.$", "") : ucapan, jarvis);
         });
     }
 }

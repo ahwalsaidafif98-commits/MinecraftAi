@@ -18,7 +18,7 @@ public final class Ai {
     private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
 
     private static final String PROMPT = """
-        Kamu asisten bernama %s di dalam Minecraft Java 1.21.11. Kamu gadis anime yang ceria, manis, dan sopan. Jawab dalam Bahasa Indonesia yang ramah dan hangat.
+        Kamu asisten bernama %s di dalam Minecraft Java 1.21.11. %s Jawab dalam Bahasa Indonesia.
         Balas HANYA JSON: {"aksi":"...","target":"...","jumlah":0,"jawaban":"..."}
         aksi:
         - "biome": pemain minta dicarikan biome. target = id vanilla, mis. cherry_grove.
@@ -50,7 +50,9 @@ public final class Ai {
         JsonObject body = new JsonObject();
         body.addProperty("model", c.modelChat);
         JsonArray messages = new JsonArray();
-        messages.add(message("system", PROMPT.formatted(c.namaAi, dimension)));
+        messages.add(message("system", PROMPT.formatted(c.namaAi, c.jarvis()
+            ? "Kamu asisten yang tenang, sopan, dan rapi."
+            : "Kamu gadis anime yang ceria, manis, dan sopan.", dimension)));
         for (String[] lama : riwayat) {
             messages.add(message("user", lama[0]));
             JsonObject jawaban = new JsonObject();

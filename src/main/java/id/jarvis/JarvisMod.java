@@ -114,7 +114,9 @@ public class JarvisMod implements ModInitializer {
         }
 
         if (Parser.terimaKasih(command)) {
-            Actions.say(player, "Sama-sama! Yuki senang bisa bantu kamu. Panggil Yuki lagi ya!");
+            Actions.say(player, config.jarvis()
+                ? "Sama-sama. Senang bisa membantu. Panggil saya kapan saja."
+                : "Sama-sama! Yuki senang bisa bantu kamu. Panggil Yuki lagi ya!");
             return;
         }
 

@@ -10,11 +10,15 @@ import java.util.Map;
 /** Isi file config/jarvis.json */
 public class Config {
     public String namaAi = "yuki";
+    /** "yuki" atau "jarvis"; dipilih di menu Karakter AI & Suara */
+    public String karakter = "";
     /** API key Gemini untuk suara; kosong = pakai suara sistem */
     public String geminiKey = "";
     public String modelTts = "gemini-3.8-flash-lite-tts";
     public String suaraNama = "Leda";
     public String gayaSuara = "cute, cheerful, bright and playful young woman";
+    public String suaraJarvis = "Charon";
+    public String gayaJarvis = "calm, polite, composed male assistant";
     public String apiKey = "";
     public String baseUrl = "https://api.groq.com/openai/v1";
     public String modelChat = "openai/gpt-oss-20b";
@@ -52,21 +56,39 @@ public class Config {
             if (Files.exists(file)) {
                 Config c = gson.fromJson(Files.readString(file), Config.class);
                 if (c != null) {
-                    // config lama masih memakai nama sebelumnya
-                    if ("jarvis".equals(c.namaAi)) {
-                        c.namaAi = "yuki";
+                    // config lama belum punya pilihan karakter
+                    if (c.karakter == null || c.karakter.isBlank()) {
+                        c.pilihKarakter("yuki");
                         c.save(file);
                     }
                     return c;
                 }
             } else {
                 Files.createDirectories(file.getParent());
-                Files.writeString(file, gson.toJson(new Config()));
+                Config baru = new Config();
+                baru.karakter = "yuki";
+                Files.writeString(file, gson.toJson(baru));
             }
         } catch (Exception e) {
             System.err.println("[Jarvis] Config rusak, pakai bawaan: " + e.getMessage());
         }
-        return new Config();
+        Config bawaan = new Config();
+        bawaan.karakter = "yuki";
+        return bawaan;
+    }
+
+    public void pilihKarakter(String k) {
+        karakter = k;
+        namaAi = k; // nama karakter sekaligus kata panggil
+    }
+
+    public boolean jarvis() {
+        return "jarvis".equals(karakter);
+    }
+
+    /** Nama untuk ditampilkan */
+    public String tampil() {
+        return jarvis() ? "Jarvis" : "Yuki";
     }
 
     public String keySuara() {

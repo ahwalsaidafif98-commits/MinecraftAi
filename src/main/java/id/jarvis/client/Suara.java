@@ -49,7 +49,7 @@ final class Suara {
     }
 
     /** Dipanggil di thread game */
-    static void bicara(String teks) {
+    static void bicara(String teks, boolean jarvis) {
         berhenti();
         int nomor = urutan;
         Config c = JarvisMod.config;
@@ -58,13 +58,16 @@ final class Suara {
             sistem(teks);
             return;
         }
+        String suara = jarvis ? c.suaraJarvis : c.suaraNama;
+        String gaya = jarvis ? c.gayaJarvis : c.gayaSuara;
         PEKERJA.execute(() -> {
             if (nomor != urutan) return;
             try {
-                byte[] wav = SIMPAN.get(teks);
+                String kunci = suara + "|" + teks;
+                byte[] wav = SIMPAN.get(kunci);
                 if (wav == null) {
-                    wav = minta(c, key, teks);
-                    SIMPAN.put(teks, wav);
+                    wav = minta(c, key, teks, suara, gaya);
+                    SIMPAN.put(kunci, wav);
                 }
                 putar(wav, nomor);
             } catch (Exception e) {
@@ -76,9 +79,9 @@ final class Suara {
         });
     }
 
-    private static byte[] minta(Config c, String key, String teks) throws Exception {
+    private static byte[] minta(Config c, String key, String teks, String suara, String style) throws Exception {
         JsonObject gaya = new JsonObject();
-        gaya.addProperty("style", c.gayaSuara);
+        gaya.addProperty("style", style);
         JsonObject part = new JsonObject();
         part.addProperty("text", teks);
         part.add("speech_metadata", gaya);
@@ -91,7 +94,7 @@ final class Suara {
         contents.add(isi);
 
         JsonObject voice = new JsonObject();
-        voice.addProperty("voice", c.suaraNama);
+        voice.addProperty("voice", suara);
         JsonObject speech = new JsonObject();
         speech.add("voiceConfig", voice);
         JsonArray modal = new JsonArray();

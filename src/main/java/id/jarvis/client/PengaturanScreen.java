@@ -11,19 +11,19 @@ import net.minecraft.network.chat.Component;
 
 /** Pengaturan sisi pemain: menu di kiri, isinya di kanan. */
 final class PengaturanScreen extends Screen {
-    private static final String[] MENU = {"Sound", "HUD", "Particle", "Cosmetic"};
+    private static final String[] MENU = {"Karakter AI & Suara", "HUD", "Particle", "Cosmetic"};
 
     private final Screen induk;
     private int tab;
     private int baris;
 
     PengaturanScreen(Screen induk) {
-        super(Component.literal("Pengaturan Yuki Ai"));
+        super(Component.literal("Pengaturan AI"));
         this.induk = induk;
     }
 
     private int kiri() {
-        return width / 2 - 155;
+        return width / 2 - 158;
     }
 
     @Override
@@ -33,7 +33,7 @@ final class PengaturanScreen extends Screen {
 
         for (int i = 0; i < MENU.length; i++) {
             int nomor = i;
-            TombolKaca b = new TombolKaca(kiri() + 6, 38 + i * 22, 72, () -> MENU[nomor], () -> {
+            TombolKaca b = new TombolKaca(kiri() + 4, 38 + i * 22, 104, () -> MENU[nomor], () -> {
                 tab = nomor;
                 rebuildWidgets();
             });
@@ -43,6 +43,10 @@ final class PengaturanScreen extends Screen {
 
         switch (tab) {
             case 0 -> {
+                tombol(() -> "Karakter: " + c.tampil(), () -> {
+                    Suara.berhenti();
+                    c.pilihKarakter(c.jarvis() ? "yuki" : "jarvis");
+                });
                 saklar("Balasan suara", () -> c.balasSuara, () -> c.balasSuara = !c.balasSuara);
                 saklar("Bacakan arahan jalan", () -> c.bacaArahan, () -> c.bacaArahan = !c.bacaArahan);
                 slider("Volume suara", "%", 10, 100, 10, () -> Math.round(c.volumeSuara * 100),
@@ -70,7 +74,7 @@ final class PengaturanScreen extends Screen {
                 kecil("Kaki", () -> c.cosKaki, () -> c.cosKaki = !c.cosKaki);
                 kecil("Sepatu", () -> c.cosSepatu, () -> c.cosSepatu = !c.cosSepatu);
                 kecil("Sayap", () -> c.cosSayap, () -> c.cosSayap = !c.cosSayap);
-                addRenderableWidget(new TombolKaca(kiri() + 96 + 105, 38 + 3 * 22, 101,
+                addRenderableWidget(new TombolKaca(kiri() + 120 + 98, 38 + 3 * 22, 94,
                     () -> nama(Cosmetic.WARNA_NAMA, c.warnaCosmetic),
                     () -> c.warnaCosmetic = (c.warnaCosmetic + 1) % Cosmetic.WARNA_NAMA.length));
             }
@@ -88,7 +92,7 @@ final class PengaturanScreen extends Screen {
     }
 
     private void tombol(Supplier<String> label, Runnable aksi) {
-        addRenderableWidget(new TombolKaca(kiri() + 96, barisY(), 206, label, aksi));
+        addRenderableWidget(new TombolKaca(kiri() + 120, barisY(), 192, label, aksi));
     }
 
     private void saklar(String label, BooleanSupplier nilai, Runnable ubah) {
@@ -97,21 +101,21 @@ final class PengaturanScreen extends Screen {
 
     private void kecil(String label, BooleanSupplier nilai, Runnable ubah) {
         int nomor = baris++;
-        addRenderableWidget(new TombolKaca(kiri() + 96 + nomor % 2 * 105, 38 + nomor / 2 * 22, 101,
+        addRenderableWidget(new TombolKaca(kiri() + 120 + nomor % 2 * 98, 38 + nomor / 2 * 22, 94,
             () -> label + ": " + (nilai.getAsBoolean() ? "Nyala" : "Mati"), ubah));
     }
 
     private void slider(String nama, String satuan, int min, int maks, int langkah,
                         java.util.function.IntSupplier ambil, java.util.function.IntConsumer simpan) {
-        addRenderableWidget(new SliderKaca(kiri() + 96, barisY(), 206, nama, satuan, min, maks, langkah,
+        addRenderableWidget(new SliderKaca(kiri() + 120, barisY(), 192, nama, satuan, min, maks, langkah,
             ambil, simpan));
     }
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
         // panel digambar dulu supaya tombol berada di atasnya
-        Kaca.panel(g, kiri(), 32, 84, 166, 10);
-        Kaca.panel(g, kiri() + 90, 32, 218, 166, 10);
+        Kaca.panel(g, kiri(), 32, 112, 166, 10);
+        Kaca.panel(g, kiri() + 116, 32, 200, 166, 10);
         super.render(g, mouseX, mouseY, delta);
         g.drawCenteredString(font, title, width / 2, 16, 0xFFFFFFFF);
     }
