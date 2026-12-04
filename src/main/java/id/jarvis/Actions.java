@@ -11,6 +11,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.Difficulty;
 import net.minecraft.core.Direction;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
@@ -46,6 +47,8 @@ public final class Actions {
 
     private static final Map<UUID, Tawaran> TAWARAN = new ConcurrentHashMap<>();
     private static final Random RANDOM = new Random();
+    /** Saran nama yang menunggu jawaban "ya" */
+    private static final Map<UUID, Intent> SARAN = new ConcurrentHashMap<>();
 
     /** Dipakai juga oleh sisi pemain untuk mengenali balasan Jarvis */
     public static final String AWALAN = "[Jarvis Ai] ";
@@ -58,6 +61,13 @@ public final class Actions {
     }
 
     public static void run(ServerPlayer player, Intent intent) {
+        if (intent.aksi().equals("ya")) {
+            Intent saran = SARAN.remove(player.getUUID());
+            if (saran == null) say(player, "Tidak ada saran yang sedang menunggu.");
+            else run(player, saran);
+            return;
+        }
+        SARAN.remove(player.getUUID());
         switch (intent.aksi()) {
             case "biome" -> biome(player, intent.target());
             case "structure" -> structure(player, intent.target());
@@ -151,23 +161,54 @@ public final class Actions {
         return key == null ? null : BuiltInRegistries.ITEM.getOptional(key).orElse(null);
     }
 
+    /** id lengkap dari nama persis (termasuk item dari mod lain), atau null */
+    private static String idItem(String target) {
+        String t = clean(target);
+        String id = t.contains(":") ? t : "minecraft:" + t;
+        if (item(id) != null && !id.equals("minecraft:air")) return id;
+        return BuiltInRegistries.ITEM.keySet().stream()
+            .filter(k -> k.getPath().equals(t) && !t.equals("air"))
+            .map(Identifier::toString).findFirst().orElse(null);
+    }
+
+    public static boolean adaItem(String target) {
+        return idItem(target) != null;
+    }
+
+    /** Menawarkan nama yang mirip. false kalau tidak ada yang mirip. */
+    public static boolean sarankan(ServerPlayer player, Intent intent) {
+        Map<String, String> nama = new HashMap<>(Parser.alias());
+        BuiltInRegistries.ITEM.keySet().forEach(k -> nama.put(k.getPath(), k.getPath()));
+        nama.remove("air");
+        String mirip = Saran.terdekat(clean(intent.target()), nama.keySet());
+        if (mirip == null) return false;
+        String benar = nama.get(mirip);
+        SARAN.put(player.getUUID(), new Intent(intent.aksi(), benar, intent.jumlah(), ""));
+        String ketik = intent.aksi().equals("resep") ? "resep " + benar
+            : "minta " + Math.max(1, intent.jumlah()) + " " + benar;
+        say(player, "Mungkin item yang kamu inginkan: " + benar.replace('_', ' ') + ". Yang benar diketik: "
+            + JarvisMod.config.namaAi + " " + ketik + ". Atau bilang \"" + JarvisMod.config.namaAi + " ya\".");
+        return true;
+    }
+
     private static void offer(ServerPlayer player, String target, int amount) {
-        String id = "minecraft:" + clean(target);
-        if (item(id) == null || Prices.dilarang(id)) {
-            say(player, "Item \"" + clean(target) + "\" tidak ada atau tidak boleh kuberikan.");
+        String id = idItem(target);
+        if (id == null) {
+            if (!sarankan(player, new Intent("item", target, amount, ""))) {
+                say(player, "Aku tidak menemukan item bernama \"" + clean(target) + "\" atau yang mirip.");
+            }
             return;
         }
         int n = Math.max(1, Math.min(amount, JarvisMod.config.maksJumlahItem));
-        long total = (long) Prices.nilai(id, JarvisMod.config.harga) * n;
-        if (total > Prices.MAKS_NILAI) {
-            say(player, "Itu terlalu banyak atau terlalu mahal. Coba jumlah lebih sedikit.");
-            return;
-        }
+        if (amount > n) say(player, "Sekali minta paling banyak " + n + ".");
+        // nilai dibatasi supaya syaratnya tetap ringan untuk item semahal apa pun
+        int total = (int) Math.min(Prices.MAKS_NILAI,
+            (long) Prices.nilai(id, JarvisMod.config.harga) * n);
         Item item = item(id);
-        tawarkan(player, id, (int) total, new Hadiah() {
+        tawarkan(player, id, total, new Hadiah() {
             @Override
             public String nama() {
-                return n + "x " + clean(id);
+                return n + "x " + clean(id).replace("minecraft:", "");
             }
 
             @Override
@@ -196,11 +237,14 @@ public final class Actions {
     }
 
     private static void resep(ServerPlayer player, String target) {
-        Item item = item("minecraft:" + clean(target));
-        if (item == null) {
-            say(player, "Aku tidak kenal item \"" + clean(target) + "\".");
+        String id = idItem(target);
+        if (id == null) {
+            if (!sarankan(player, new Intent("resep", target, 0, ""))) {
+                say(player, "Aku tidak kenal item \"" + clean(target) + "\".");
+            }
             return;
         }
+        Item item = item(id);
         List<String> baris = Resep.cari(player, item);
         if (baris.isEmpty()) {
             say(player, clean(target) + " tidak punya resep meja kerja.");
@@ -382,5 +426,6 @@ public final class Actions {
     /** Dipanggil saat server berhenti, supaya tawaran tidak terbawa ke world lain. */
     public static void reset() {
         TAWARAN.clear();
+        SARAN.clear();
     }
 }

@@ -80,6 +80,11 @@ public final class Parser {
         return a.substring(i + (sa >= sb ? 1 : 0)).equals(b.substring(i + (sb >= sa ? 1 : 0)));
     }
 
+    /** Nama panggilan Indonesia ke id item/biome */
+    public static Map<String, String> alias() {
+        return java.util.Collections.unmodifiableMap(ALIAS);
+    }
+
     public static boolean terimaKasih(String teks) {
         String t = teks.toLowerCase(Locale.ROOT).replaceAll("[^a-z ]+", " ").replaceAll("\\s+", " ").trim();
         return t.matches("((ok|oke|wah|siap|sip) )?(terima ?kasih|makasih|makasi|trims|thanks|thank you|thx)"
@@ -99,6 +104,7 @@ public final class Parser {
 
     public static Intent parse(String text) {
         String t = text.toLowerCase(Locale.ROOT).replaceAll("[.!?,]+", " ").replaceAll("\\s+", " ").trim();
+        if (t.matches("(ya|iya|yes|benar|betul)( (itu|benar))?")) return new Intent("ya", "", 0, "");
         if (t.matches("(ya |iya )?(setuju|terima|deal)")) return new Intent("setuju", "", 0, "");
         if (t.matches("(sudah )?(selesai|cek|klaim)")) return new Intent("selesai", "", 0, "");
         if (t.matches("(batal|batalkan|tidak jadi|gak jadi|nggak jadi)")) return new Intent("batal", "", 0, "");
@@ -130,7 +136,13 @@ public final class Parser {
         m = MINTA.matcher(t);
         if (m.matches()) {
             int n = m.group(1) == null ? 1 : Integer.parseInt(m.group(1));
-            return new Intent("item", toId(m.group(2)), n, "");
+            String nama = m.group(2);
+            Matcher belakang = Pattern.compile("^(.+?) (\\d{1,4})$").matcher(nama); // "minta diamond 5"
+            if (m.group(1) == null && belakang.matches()) {
+                nama = belakang.group(1);
+                n = Integer.parseInt(belakang.group(2));
+            }
+            return new Intent("item", toId(nama), n, "");
         }
         return null;
     }

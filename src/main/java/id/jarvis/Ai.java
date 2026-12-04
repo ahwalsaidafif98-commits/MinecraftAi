@@ -30,6 +30,7 @@ public final class Ai {
           bit, semangka, labu, tebu, kaktus, netherwart, sapi, domba, babi, ayam, daging (farm daging). Kalau yang diminta
           tidak ada di daftar (mis. iron farm), isi target dengan nama itu apa adanya, jangan diganti.
         - "resep": tanya cara crafting satu item. target = id item vanilla.
+        - "ya": pemain membenarkan saran nama item.
         - "setuju", "selesai", "batal": menanggapi syarat yang sedang ditawarkan.
         - "stop": minta penunjuk jalan dimatikan.
         - "ngobrol": selain itu. Isi jawaban.

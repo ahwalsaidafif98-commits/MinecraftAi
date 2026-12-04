@@ -112,10 +112,14 @@ public class JarvisMod implements ModInitializer {
 
         Intent local = Parser.parse(command);
         // perintah pendek dan jelas tidak perlu AI
-        if (local != null && (local.target().isEmpty() || config.key().isEmpty())) {
+        boolean soalItem = local != null && (local.aksi().equals("item") || local.aksi().equals("resep"));
+        if (local != null && (local.target().isEmpty() || config.key().isEmpty()
+                || (soalItem && Actions.adaItem(local.target())))) {
             Actions.run(player, local);
             return;
         }
+        // salah ketik ditawarkan dulu, jangan ditebak diam-diam oleh AI
+        if (soalItem && Actions.sarankan(player, local)) return;
         if (config.key().isEmpty()) {
             Actions.say(player, "Tanpa apiKey aku cuma paham: cari biome/structure <nama>, "
                 + "minta <jumlah> <item>, buatkan rumah <gaya>, buatkan farm <jenis>, resep <item>, setuju, selesai, batal.");

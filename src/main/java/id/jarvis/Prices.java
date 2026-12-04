@@ -15,13 +15,6 @@ public final class Prices {
     private Prices() {
     }
 
-    public static boolean dilarang(String id) {
-        return id.matches("minecraft:(air|barrier|bedrock|light|jigsaw|debug_stick|knowledge_book|dragon_egg"
-            + "|end_portal_frame|reinforced_deepslate|spawner|trial_spawner|vault|structure_block|structure_void"
-            + "|test_block|test_instance_block)")
-            || id.contains("command_block") || id.endsWith("_spawn_egg");
-    }
-
     public static int nilai(String id, Map<String, Integer> khusus) {
         Integer k = khusus == null ? null : khusus.get(id);
         if (k != null) return Math.max(1, k);
