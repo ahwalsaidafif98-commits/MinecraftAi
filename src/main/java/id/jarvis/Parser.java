@@ -33,8 +33,6 @@ public final class Parser {
 
     private static final Pattern RUMAH = Pattern.compile(
         "^(?:tolong )?(?:buat|buatkan|bikin|bikinkan|bangun|bangunkan)(?: saya| aku| kita)? (?:sebuah )?rumah(?: (.+))?$");
-    private static final Pattern DISC = Pattern.compile(
-        "^(?:tolong )?(?:(?:buat|buatkan|bikin|bikinkan|minta)(?: saya| aku| kita)? )?(?:music |musik )?disc(?: lagu)?(?: (.+))?$");
     private static final Pattern RESEP = Pattern.compile(
         "^(?:resep|cara (?:craft|crafting|buat|membuat|bikin)) (.+)$");
 
@@ -112,8 +110,6 @@ public final class Parser {
             String gaya = sisa.replaceAll("\\b(gaya|bergaya|kecil|sedang|besar|yang|dong|ya)\\b", " ").trim();
             return new Intent("rumah", gaya, ukuran, "");
         }
-        m = DISC.matcher(t);
-        if (m.matches()) return new Intent("disc", m.group(1) == null ? "" : m.group(1), 0, "");
         m = RESEP.matcher(t);
         if (m.matches()) return new Intent("resep", toId(m.group(1)), 0, "");
 

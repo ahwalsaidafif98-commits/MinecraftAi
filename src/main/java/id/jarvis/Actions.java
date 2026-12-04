@@ -63,7 +63,6 @@ public final class Actions {
             case "structure" -> structure(player, intent.target());
             case "item" -> offer(player, intent.target(), intent.jumlah());
             case "rumah" -> offerRumah(player, intent.target(), intent.jumlah());
-            case "disc" -> offerDisc(player, intent.target());
             case "resep" -> resep(player, intent.target());
             case "setuju" -> accept(player);
             case "selesai" -> finish(player);
@@ -186,18 +185,6 @@ public final class Actions {
         tawarkan(player, "", rumah.nilai(), rumah);
     }
 
-    private static void offerDisc(ServerPlayer player, String nama) {
-        Musik musik = Musik.cari(nama);
-        if (musik == null) {
-            List<String> ada = Musik.daftar();
-            say(player, ada.isEmpty()
-                ? "Belum ada lagu. Taruh file .wav di folder config/jarvis-musik."
-                : "Lagu yang tersedia: " + String.join(", ", ada) + ".");
-            return;
-        }
-        tawarkan(player, "", 400, musik);
-    }
-
     private static void resep(ServerPlayer player, String target) {
         Item item = item("minecraft:" + clean(target));
         if (item == null) {
@@ -215,7 +202,7 @@ public final class Actions {
 
     private static void tawarkan(ServerPlayer player, String itemId, int nilai, Hadiah hadiah) {
         if (player.level().getServer().isDedicatedServer() && !JarvisMod.config.itemDiServer) {
-            say(player, "Di server ini aku tidak memberi item, disc, atau rumah.");
+            say(player, "Di server ini aku tidak memberi item atau rumah.");
             return;
         }
         Tawaran old = TAWARAN.get(player.getUUID());

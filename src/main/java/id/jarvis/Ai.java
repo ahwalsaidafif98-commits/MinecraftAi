@@ -26,7 +26,6 @@ public final class Ai {
         - "item": minta item. target = id item vanilla, mis. diamond. jumlah = banyaknya.
         - "rumah": minta dibuatkan rumah. target = salah satu: kayu, batu, modern, sakura, gurun
           (pilih yang paling mirip permintaan). jumlah = 1 kecil, 2 sedang, 3 besar.
-        - "disc": minta music disc. target = judul lagu persis seperti yang disebut pemain.
         - "resep": tanya cara crafting satu item. target = id item vanilla.
         - "setuju", "selesai", "batal": menanggapi syarat yang sedang ditawarkan.
         - "stop": minta penunjuk jalan dimatikan.
