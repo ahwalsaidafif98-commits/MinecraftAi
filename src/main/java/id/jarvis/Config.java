@@ -18,6 +18,8 @@ public class Config {
     public int maksJumlahItem = 64;
     /** Jarvis membacakan jawabannya (text-to-speech sistem) */
     public boolean balasSuara = true;
+    /** Pemberian item di server khusus (dedicated). Singleplayer selalu boleh. */
+    public boolean itemDiServer = false;
     /** Harga khusus per item, contoh: {"minecraft:diamond": 150} */
     public Map<String, Integer> harga = new HashMap<>();
 

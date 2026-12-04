@@ -140,6 +140,10 @@ public final class Actions {
     }
 
     private static void offer(ServerPlayer player, String target, int amount) {
+        if (player.level().getServer().isDedicatedServer() && !JarvisMod.config.itemDiServer) {
+            say(player, "Di server ini aku tidak memberi item. Aku masih bisa mencarikan biome dan structure.");
+            return;
+        }
         Tawaran old = TAWARAN.get(player.getUUID());
         if (old != null && old.diterima) {
             say(player, "Selesaikan dulu syarat yang lama (" + describe(old) + "), atau bilang batal.");

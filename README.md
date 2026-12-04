@@ -4,7 +4,7 @@
 
 ## Build jadi .jar
 Cara A (komputer): pasang JDK 25 dan Gradle 9.8.2, lalu di folder ini jalankan `gradle build`.
-Hasil: `build/libs/jarvis-1.3.0.jar` (jangan pakai yang berakhiran -sources).
+Hasil: `build/libs/jarvis-1.4.0.jar` (jangan pakai yang berakhiran -sources).
 
 Cara B (tanpa pasang apa-apa): buat repository GitHub, upload SEMUA isi folder ini termasuk
 folder `.github`, buka tab Actions, tunggu selesai, unduh artifact `jarvis-mod`.
@@ -12,7 +12,7 @@ folder `.github`, buka tab Actions, tunggu selesai, unduh artifact `jarvis-mod`.
 Kalau build gagal, kirim pesan error lengkapnya.
 
 ## Pasang
-Folder `mods`: jarvis-1.3.0.jar, Fabric API untuk 1.21.11, dan (untuk voice) Simple Voice Chat
+Folder `mods`: jarvis-1.4.0.jar, Fabric API untuk 1.21.11, dan (untuk voice) Simple Voice Chat
 untuk Fabric 1.21.11. Perlu Fabric Loader. Di server, Jarvis dipasang di server;
 Simple Voice Chat di server dan di setiap pemain.
 
@@ -40,6 +40,11 @@ Setelah biome/structure ketemu, muncul jejak partikel di depanmu panah dan jarak
 (maju, belok kanan/kiri, putar balik) sesuai arahmu menghadap.
 Koordinat structure menunjuk pusat bangunannya, termasuk Y.
 Arahnya garis lurus (tidak menghindari gunung, air, atau lava).
+
+## Di server
+Harus server Fabric 1.21.11 dengan mod ini terpasang (tidak jalan di Paper/Spigot). apiKey diisi di
+config server. Pemain yang ingin suara balasan dan dynamic island juga memasang mod ini.
+Pemberian item mati di server; ubah "itemDiServer": true untuk menyalakan.
 
 ## Pengaturan
 namaAi (kata panggil), maksJumlahItem, harga (nilai per item, makin tinggi makin berat syaratnya),
