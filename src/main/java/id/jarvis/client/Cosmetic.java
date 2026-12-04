@@ -42,24 +42,15 @@ final class Cosmetic extends RenderLayer<AvatarRenderState, PlayerModel> {
         PlayerModel m = getParentModel();
 
         if (c.cosSayap) {
-            // mengepak pelan
-            float kepak = 28F + 18F * (float) Math.sin(state.ageInTicks * 0.12F);
+            // mengepak pelan, ujungnya menyusul sedikit terlambat
+            float kepak = 26F + 16F * (float) Math.sin(state.ageInTicks * 0.12F);
+            float lengkung = 9F + 5F * (float) Math.sin(state.ageInTicks * 0.12F - 0.9F);
             for (int sisi : new int[] {-1, 1}) {
                 pose.pushPose();
                 m.body.translateAndRotate(pose);
-                pose.translate(sisi / 16F, 2F / 16F, 2.8F / 16F);
+                pose.translate(sisi / 16F, 2F / 16F, 3.2F / 16F);
                 pose.mulPose(Axis.YP.rotationDegrees(-sisi * kepak));
-                // tulang atas naik ke ujung, bulu-bulu menjuntai di bawahnya
-                for (int i = 0; i < 7; i++) {
-                    float dekat = i * 2.4F;
-                    float jauh = dekat + 2.2F;
-                    float atas = -i * 1.1F;
-                    float panjang = 6F + (i < 4 ? i * 1.8F : (7 - i) * 2F);
-                    sayap(pose, nodes, TERANG, w, sisi * dekat, atas, sisi * jauh, atas + 1.4F);
-                    sayap(pose, nodes, light, GELAP, sisi * dekat, atas + 1.4F, sisi * jauh, atas + panjang);
-                    sayap(pose, nodes, TERANG, w, sisi * (dekat + 0.6F), atas + panjang,
-                        sisi * (jauh - 0.6F), atas + panjang + 1.2F);
-                }
+                sayap(pose, nodes, light, w, sisi, lengkung);
                 pose.popPose();
             }
         }
@@ -178,9 +169,38 @@ final class Cosmetic extends RenderLayer<AvatarRenderState, PlayerModel> {
         pose.popPose();
     }
 
-    private static void sayap(PoseStack pose, SubmitNodeCollector nodes, int light, int warna,
-                              float x1, float y1, float x2, float y2) {
-        balok(pose, nodes, light, warna, Math.min(x1, x2), y1, -0.3F, Math.max(x1, x2), y2, 0.3F);
+    /**
+     * Satu sayap: empat ruas yang makin menekuk ke belakang. Tiap bagian punya tebal,
+     * jadi dari samping atau atas tidak tinggal garis.
+     */
+    private static void sayap(PoseStack pose, SubmitNodeCollector n, int light, int warna, int sisi,
+                              float lengkung) {
+        float[][] bulu = {{6F, 7.5F}, {9F, 10.5F}, {12F, 12.5F}, {11F, 8F}}; // panjang bulu tiap ruas
+        for (int i = 0; i < bulu.length; i++) {
+            if (i > 0) pose.mulPose(Axis.YP.rotationDegrees(-sisi * lengkung));
+            // tulang atas dan garis menyala di puncaknya
+            potong(pose, n, light, GELAP, sisi, -0.2F, 4.2F, -1F, 1.2F, 1.1F);
+            potong(pose, n, TERANG, warna, sisi, 0F, 4F, -1.5F, -0.9F, 0.7F);
+            // lapisan bulu pendek, menonjol di depan dan belakang
+            potong(pose, n, light, teduh(warna), sisi, 0.1F, 3.9F, 1.1F, 3.6F, 0.95F);
+            for (int j = 0; j < 2; j++) {
+                float x = j * 2F;
+                float panjang = bulu[i][j];
+                float tebal = j == 0 ? 0.65F : 0.5F; // beda tebal supaya permukaan tidak berkedip
+                potong(pose, n, light, GELAP, sisi, x + 0.05F, x + 1.95F, 1.1F, panjang * 0.65F, tebal);
+                potong(pose, n, light, warna, sisi, x + 0.3F, x + 1.7F, panjang * 0.65F, panjang, tebal * 0.85F);
+                potong(pose, n, TERANG, warna, sisi, x + 0.6F, x + 1.4F, panjang, panjang + 1.4F, tebal * 0.6F);
+            }
+            // pindah ke sendi berikutnya, sedikit naik
+            pose.translate(sisi * 4F / 16F, -1.4F / 16F, 0F);
+        }
+    }
+
+    /** Balok sayap dalam piksel; x dicerminkan menurut sisi, z setebal +-tebal */
+    private static void potong(PoseStack pose, SubmitNodeCollector n, int light, int warna, int sisi,
+                               float x1, float x2, float y1, float y2, float tebal) {
+        balok(pose, n, light, warna, Math.min(sisi * x1, sisi * x2), y1, -tebal,
+            Math.max(sisi * x1, sisi * x2), y2, tebal);
     }
 
     private static void balok(PoseStack pose, SubmitNodeCollector nodes, int light, int warna,
