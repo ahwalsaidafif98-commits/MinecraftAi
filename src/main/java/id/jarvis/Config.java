@@ -20,6 +20,8 @@ public class Config {
     public boolean balasSuara = true;
     public boolean bacaArahan = true;
     public boolean dynamicIsland = true;
+    public boolean hudKoordinat = true;
+    public boolean hudBiome = true;
     /** 0.0 sampai 1.0 */
     public float volumeSuara = 0.6F;
     /** Pemberian item di server khusus (dedicated). Singleplayer selalu boleh. */

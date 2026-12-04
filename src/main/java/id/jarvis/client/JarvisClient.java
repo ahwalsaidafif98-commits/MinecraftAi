@@ -17,6 +17,14 @@ public class JarvisClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("jarvis", "island"), Island::render);
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("jarvis", "info"), Hud::render);
+        // pesan penunjuk di atas hotbar dipindahkan ke dynamic island
+        ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> {
+            String arah = overlay ? Ucapan.arah(message.getString()) : null;
+            if (arah == null || !JarvisMod.config.dynamicIsland) return true;
+            Island.navigasi(arah);
+            return false;
+        });
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             String text = message.getString();
             if (overlay || !text.startsWith(Actions.AWALAN)) return;
@@ -24,7 +32,8 @@ public class JarvisClient implements ClientModInitializer {
             // pesan penunjuk jalan dan progres cukup di chat: tanpa suara, tanpa island
             if (isi.startsWith("Progres:")) return;
             boolean arahan = isi.startsWith("Dari arah kamu") || isi.startsWith("Kamu sudah di titik");
-            if (arahan && !(JarvisMod.config.balasSuara && JarvisMod.config.bacaArahan)) return;
+            // arahan selalu tampil di island; dibacakan hanya kalau diizinkan
+            boolean bisu = arahan && !JarvisMod.config.bacaArahan;
             if (isi.equals(Actions.SUARA_MATI) || isi.equals(Actions.SUARA_NYALA)) {
                 JarvisMod.config.balasSuara = isi.equals(Actions.SUARA_NYALA);
                 JarvisMod.config.save(FabricLoader.getInstance().getConfigDir().resolve("jarvis.json"));
@@ -32,7 +41,7 @@ public class JarvisClient implements ClientModInitializer {
             }
             Island.show(isi);
             String ucapan = Ucapan.rapikan(isi);
-            if (ucapan != null && JarvisMod.config.balasSuara) speak(ucapan);
+            if (ucapan != null && !bisu && JarvisMod.config.balasSuara) speak(ucapan);
         });
     }
 

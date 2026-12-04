@@ -22,6 +22,26 @@ final class Island {
     private Island() {
     }
 
+    private static String arah = "";
+    private static long arahDiterima;
+
+    /** Dipanggil terus selama penunjuk jalan aktif */
+    static void navigasi(String isi) {
+        arah = isi;
+        arahDiterima = System.currentTimeMillis();
+    }
+
+    /** Selama Jarvis tidak bicara, island menampilkan arah jalan */
+    private static void renderArah(GuiGraphics g) {
+        if (arah.isEmpty() || System.currentTimeMillis() - arahDiterima > 1000) return;
+        Font font = Minecraft.getInstance().font;
+        int lebar = Math.min(g.guiWidth() - 20, Math.max(120, font.width(arah) + 48));
+        int x = (g.guiWidth() - lebar) / 2;
+        Kaca.panel(g, x, 4, lebar, 30, 15);
+        g.blit(RenderPipelines.GUI_TEXTURED, ICON, x + 6, 9, 0F, 0F, 20, 20, 256, 256, 256, 256);
+        g.drawString(font, arah, x + 34, 15, 0xFFFFFFFF);
+    }
+
     static void show(String isi) {
         text = isi;
         mulai = System.currentTimeMillis();
@@ -32,7 +52,10 @@ final class Island {
     static void render(GuiGraphics g, DeltaTracker delta) {
         if (!id.jarvis.JarvisMod.config.dynamicIsland) return;
         long t = System.currentTimeMillis() - mulai;
-        if (text.isEmpty() || t > lama + BUKA) return;
+        if (text.isEmpty() || t > lama + BUKA) {
+            renderArah(g);
+            return;
+        }
 
         // 0 = tertutup, 1 = terbuka penuh
         float buka = Math.min(1F, Math.min(t / (float) BUKA, (lama + BUKA - t) / (float) BUKA));
@@ -46,9 +69,7 @@ final class Island {
         int x = (g.guiWidth() - lebar) / 2;
         int y = 4;
 
-        kapsul(g, x - 1, y - 1, lebar + 2, tinggi + 2, 0x55FFFFFF); // tepi kaca
-        kapsul(g, x, y, lebar, tinggi, 0xE60B0D18);
-        g.fill(x + 15, y + 1, x + lebar - 15, y + 2, 0x40FFFFFF); // pantulan
+        Kaca.panel(g, x, y, lebar, tinggi, 15);
         g.blit(RenderPipelines.GUI_TEXTURED, ICON, x + 6, y + 5, 0F, 0F, 20, 20, 256, 256, 256, 256);
         if (buka < 0.95F) return;
 
@@ -66,16 +87,6 @@ final class Island {
             int h = t < lama - 400 ? 3 + (int) (gerak * 14) : 3;
             int bx = x + lebar - 30 + i * 4;
             g.fill(bx, y + 15 - h / 2, bx + 2, y + 15 - h / 2 + h, 0xFF6FD6FF);
-        }
-    }
-
-    /** Persegi dengan ujung bulat penuh */
-    private static void kapsul(GuiGraphics g, int x, int y, int w, int h, int warna) {
-        double r = h / 2.0;
-        for (int baris = 0; baris < h; baris++) {
-            double d = r - baris - 0.5;
-            int potong = (int) Math.round(r - Math.sqrt(Math.max(0, r * r - d * d)));
-            g.fill(x + potong, y + baris, x + w - potong, y + baris + 1, warna);
         }
     }
 }
