@@ -42,6 +42,11 @@ public class Config {
     public boolean cosKaki;
     public boolean cosSepatu;
     public boolean cosSayap;
+    /** 0 tanpa topi, 1 Natal, 2 rubah, 3 axolotl */
+    public int topi;
+    public boolean cosBoneka;
+    /** warna topi dan boneka */
+    public int warnaImut = 0;
     public int warnaCosmetic = 0;
     /** 0.0 sampai 1.0 */
     public float volumeSuara = 0.6F;

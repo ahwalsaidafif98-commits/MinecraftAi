@@ -21,6 +21,10 @@ final class Cosmetic extends RenderLayer<AvatarRenderState, PlayerModel> {
     static final String[] WARNA_NAMA = {"Biru neon", "Emas", "Ungu", "Merah", "Hijau", "Putih"};
     private static final int[] WARNA = {0xFF35D6FF, 0xFFFFC933, 0xFFB46BFF, 0xFFFF4D5E, 0xFF52E58A, 0xFFF2F6FF};
     private static final int GELAP = 0xFF1B2135;
+    static final String[] TOPI_NAMA = {"Tidak ada", "Natal", "Rubah", "Axolotl"};
+    static final String[] IMUT_NAMA = {"Pink", "Kuning", "Biru", "Putih"};
+    private static final int[] IMUT = {0xFFFF8FC4, 0xFFFFD84D, 0xFF6FB7FF, 0xFFF4F4F8};
+    private static final int BULU = 0xFFFFFFFF;
     private static final int TERANG = 0xF000F0;
     private static final Identifier PUTIH = Identifier.fromNamespaceAndPath("jarvis", "putih.png");
 
@@ -61,7 +65,12 @@ final class Cosmetic extends RenderLayer<AvatarRenderState, PlayerModel> {
         }
 
         // koordinat dalam piksel model: y ke bawah positif, depan = z negatif
-        if (c.cosKepala) { // mahkota
+        int imut = IMUT[Math.floorMod(c.warnaImut, IMUT.length)];
+        int topi = Math.floorMod(c.topi, TOPI_NAMA.length);
+        if (topi != 0) topi(pose, nodes, m.head, light, topi, imut);
+        if (c.cosBoneka) boneka(pose, nodes, m.body, light, imut);
+
+        if (c.cosKepala && topi == 0) { // mahkota
             kotak(pose, nodes, m.head, light, w, -4.6F, -10F, -4.6F, 4.6F, -8.6F, -3.8F);
             kotak(pose, nodes, m.head, light, w, -4.6F, -10F, 3.8F, 4.6F, -8.6F, 4.6F);
             kotak(pose, nodes, m.head, light, w, -4.6F, -10F, -3.8F, -3.8F, -8.6F, 3.8F);
@@ -96,6 +105,69 @@ final class Cosmetic extends RenderLayer<AvatarRenderState, PlayerModel> {
                 kotak(pose, nodes, kaki, TERANG, w, -2.6F, 11.5F, -2.9F, 2.6F, 12.1F, 2.6F);
             }
         }
+    }
+
+    /** Warna yang sama, lebih gelap */
+    private static int teduh(int warna) {
+        int r = ((warna >> 16) & 0xFF) * 3 / 4;
+        int g = ((warna >> 8) & 0xFF) * 3 / 4;
+        int b = (warna & 0xFF) * 3 / 4;
+        return 0xFF000000 | r << 16 | g << 8 | b;
+    }
+
+    private static void topi(PoseStack pose, SubmitNodeCollector n, ModelPart k, int light, int jenis, int w) {
+        if (jenis == 1) { // Natal: kerucut bertingkat, ujungnya jatuh ke samping
+            kotak(pose, n, k, light, w == BULU ? 0xFFD8DCE8 : BULU, -4.8F, -9.8F, -4.8F, 4.8F, -7.8F, 4.8F);
+            kotak(pose, n, k, light, w, -3.8F, -11.8F, -3.8F, 3.8F, -9.8F, 3.8F);
+            kotak(pose, n, k, light, w, -2.4F, -13.8F, -2.8F, 3.2F, -11.8F, 2.8F);
+            kotak(pose, n, k, light, w, 0F, -15.2F, -1.8F, 4.8F, -13.8F, 1.8F);
+            kotak(pose, n, k, light, w, 3.4F, -14.4F, -1F, 6.2F, -12F, 1F);
+            kotak(pose, n, k, light, BULU, 4.6F, -12.4F, -1.6F, 7.6F, -9.6F, 1.6F);
+            return;
+        }
+        kotak(pose, n, k, light, w, -4.8F, -9.6F, -4.8F, 4.8F, -7.8F, 4.8F); // dasar topi
+        // mata di depan topi
+        kotak(pose, n, k, light, GELAP, -2.6F, -9.2F, -5F, -1.4F, -8.2F, -4.8F);
+        kotak(pose, n, k, light, GELAP, 1.4F, -9.2F, -5F, 2.6F, -8.2F, -4.8F);
+        if (jenis == 2) { // rubah: telinga runcing dan moncong putih
+            for (int s : new int[] {-1, 1}) {
+                balokSisi(pose, n, k, light, w, s, 1.6F, 4.8F, -11.6F, -9.6F, -2F, 0F);
+                balokSisi(pose, n, k, light, w, s, 2.4F, 4.8F, -13.2F, -11.6F, -2F, 0F);
+                balokSisi(pose, n, k, light, GELAP, s, 3.4F, 4.8F, -14.4F, -13.2F, -2F, 0F);
+                balokSisi(pose, n, k, light, BULU, s, 2.6F, 3.8F, -11.4F, -10F, -2.2F, -2F);
+            }
+            kotak(pose, n, k, light, BULU, -1.4F, -8.8F, -6.2F, 1.4F, -7.6F, -4.8F);
+            kotak(pose, n, k, light, GELAP, -0.5F, -9.1F, -6.4F, 0.5F, -8.5F, -5.6F);
+        } else { // axolotl: tiga pasang insang di samping
+            for (int s : new int[] {-1, 1}) {
+                for (int i = 0; i < 3; i++) {
+                    float y = -9F + i * 2.4F;
+                    balokSisi(pose, n, k, light, teduh(w), s, 4.8F, 7.4F, y, y + 1F, -0.5F, 0.5F);
+                    balokSisi(pose, n, k, light, teduh(w), s, 6.6F, 8.2F, y - 1.2F, y, -0.5F, 0.5F);
+                }
+            }
+            kotak(pose, n, k, light, teduh(w), -1F, -8.4F, -5F, 1F, -8F, -4.8F); // mulut
+        }
+    }
+
+    /** Boneka beruang kecil duduk di bahu kiri */
+    private static void boneka(PoseStack pose, SubmitNodeCollector n, ModelPart b, int light, int w) {
+        kotak(pose, n, b, light, w, 4.4F, -3.2F, -1.4F, 7.4F, 0F, 1.4F);          // badan
+        kotak(pose, n, b, light, w, 4F, -6.6F, -1.8F, 7.8F, -3.2F, 1.8F);          // kepala
+        kotak(pose, n, b, light, teduh(w), 4F, -8F, -0.6F, 5.4F, -6.6F, 0.6F);     // telinga
+        kotak(pose, n, b, light, teduh(w), 6.4F, -8F, -0.6F, 7.8F, -6.6F, 0.6F);
+        kotak(pose, n, b, light, GELAP, 4.7F, -5.6F, -2F, 5.4F, -4.9F, -1.8F);     // mata
+        kotak(pose, n, b, light, GELAP, 6.4F, -5.6F, -2F, 7.1F, -4.9F, -1.8F);
+        kotak(pose, n, b, light, BULU, 5.2F, -4.7F, -2.2F, 6.6F, -3.6F, -1.8F);    // moncong
+        kotak(pose, n, b, light, teduh(w), 4.2F, -1F, -2.8F, 5.6F, 0F, -1.4F);     // kaki
+        kotak(pose, n, b, light, teduh(w), 6.2F, -1F, -2.8F, 7.6F, 0F, -1.4F);
+    }
+
+    /** Balok yang dicerminkan kiri/kanan (sisi = -1 atau 1) */
+    private static void balokSisi(PoseStack pose, SubmitNodeCollector n, ModelPart bagian, int light, int warna,
+                                  int sisi, float x1, float x2, float y1, float y2, float z1, float z2) {
+        kotak(pose, n, bagian, light, warna, Math.min(sisi * x1, sisi * x2), y1, z1,
+            Math.max(sisi * x1, sisi * x2), y2, z2);
     }
 
     private static void kotak(PoseStack pose, SubmitNodeCollector nodes, ModelPart bagian, int light, int warna,

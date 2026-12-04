@@ -77,6 +77,14 @@ final class PengaturanScreen extends Screen {
                 addRenderableWidget(new TombolKaca(kiri() + 120 + 98, 38 + 3 * 22, 94,
                     () -> nama(Cosmetic.WARNA_NAMA, c.warnaCosmetic),
                     () -> c.warnaCosmetic = (c.warnaCosmetic + 1) % Cosmetic.WARNA_NAMA.length));
+                addRenderableWidget(new TombolKaca(kiri() + 120, 38 + 4 * 22, 94,
+                    () -> "Topi: " + nama(Cosmetic.TOPI_NAMA, c.topi),
+                    () -> c.topi = (c.topi + 1) % Cosmetic.TOPI_NAMA.length));
+                addRenderableWidget(new TombolKaca(kiri() + 120 + 98, 38 + 4 * 22, 94,
+                    () -> "Boneka: " + (c.cosBoneka ? "Nyala" : "Mati"), () -> c.cosBoneka = !c.cosBoneka));
+                addRenderableWidget(new TombolKaca(kiri() + 120, 38 + 5 * 22, 192,
+                    () -> "Warna topi & boneka: " + nama(Cosmetic.IMUT_NAMA, c.warnaImut),
+                    () -> c.warnaImut = (c.warnaImut + 1) % Cosmetic.IMUT_NAMA.length));
             }
         }
 
