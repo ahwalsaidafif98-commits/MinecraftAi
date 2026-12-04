@@ -18,7 +18,7 @@ public abstract class AvatarRendererMixin {
     @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V",
         at = @At("TAIL"))
     private void jarvis$sembunyikanArmor(Avatar avatar, AvatarRenderState state, float partialTick, CallbackInfo ci) {
-        if (!JarvisMod.CONFIG.sembunyikanArmor || avatar != Minecraft.getInstance().player) return;
+        if (!JarvisMod.config.sembunyikanArmor || avatar != Minecraft.getInstance().player) return;
         state.headEquipment = ItemStack.EMPTY;
         state.legsEquipment = ItemStack.EMPTY;
         state.feetEquipment = ItemStack.EMPTY;
