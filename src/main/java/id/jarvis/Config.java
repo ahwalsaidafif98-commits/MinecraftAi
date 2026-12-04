@@ -22,6 +22,17 @@ public class Config {
     public boolean dynamicIsland = true;
     public boolean hudKoordinat = true;
     public boolean hudBiome = true;
+    public int warnaKaca = 0;
+    public boolean particleHit = true;
+    public int jenisParticle = 0;
+    public int jumlahParticle = 15;
+    public boolean cosKepala;
+    public boolean cosMuka;
+    public boolean cosBadan;
+    public boolean cosTangan;
+    public boolean cosKaki;
+    public boolean cosSepatu;
+    public int warnaCosmetic = 0;
     /** 0.0 sampai 1.0 */
     public float volumeSuara = 0.6F;
     /** Pemberian item di server khusus (dedicated). Singleplayer selalu boleh. */

@@ -2,18 +2,19 @@ package id.jarvis.client;
 
 import id.jarvis.Config;
 import id.jarvis.JarvisMod;
+import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractSliderButton;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
-/** Pengaturan sisi pemain: menu Sound dan HUD di kiri, isinya di kanan. */
+/** Pengaturan sisi pemain: menu di kiri, isinya di kanan. */
 final class PengaturanScreen extends Screen {
+    private static final String[] MENU = {"Sound", "HUD", "Particle", "Cosmetic"};
+
     private final Screen induk;
-    private boolean tabHud;
+    private int tab;
     private int baris;
 
     PengaturanScreen(Screen induk) {
@@ -30,74 +31,80 @@ final class PengaturanScreen extends Screen {
         Config c = JarvisMod.config;
         baris = 0;
 
-        menu("Sound", false, 48);
-        menu("HUD", true, 72);
-
-        if (tabHud) {
-            tombol(() -> "HUD koordinat: " + nyala(c.hudKoordinat), () -> c.hudKoordinat = !c.hudKoordinat);
-            tombol(() -> "HUD nama biome: " + nyala(c.hudBiome), () -> c.hudBiome = !c.hudBiome);
-            tombol(() -> "Dynamic island: " + nyala(c.dynamicIsland), () -> c.dynamicIsland = !c.dynamicIsland);
-        } else {
-            tombol(() -> "Balasan suara: " + nyala(c.balasSuara), () -> c.balasSuara = !c.balasSuara);
-            tombol(() -> "Bacakan arahan jalan: " + nyala(c.bacaArahan), () -> c.bacaArahan = !c.bacaArahan);
-            addRenderableWidget(new Volume(kiri() + 96, 48 + baris++ * 24));
+        for (int i = 0; i < MENU.length; i++) {
+            int nomor = i;
+            TombolKaca b = new TombolKaca(kiri() + 6, 38 + i * 22, 72, () -> MENU[nomor], () -> {
+                tab = nomor;
+                rebuildWidgets();
+            });
+            b.terpilih = tab == i;
+            addRenderableWidget(b);
         }
 
-        addRenderableWidget(Button.builder(Component.literal("Selesai"), b -> onClose())
-            .bounds(width / 2 - 100, 140, 200, 20).build());
+        switch (tab) {
+            case 0 -> {
+                saklar("Balasan suara", () -> c.balasSuara, () -> c.balasSuara = !c.balasSuara);
+                saklar("Bacakan arahan jalan", () -> c.bacaArahan, () -> c.bacaArahan = !c.bacaArahan);
+                slider("Volume suara", "%", 10, 100, 10, () -> Math.round(c.volumeSuara * 100),
+                    v -> c.volumeSuara = v / 100F);
+            }
+            case 1 -> {
+                saklar("HUD koordinat", () -> c.hudKoordinat, () -> c.hudKoordinat = !c.hudKoordinat);
+                saklar("HUD nama biome", () -> c.hudBiome, () -> c.hudBiome = !c.hudBiome);
+                saklar("Dynamic island", () -> c.dynamicIsland, () -> c.dynamicIsland = !c.dynamicIsland);
+                tombol(() -> "Warna kaca: " + nama(Kaca.NAMA, c.warnaKaca),
+                    () -> c.warnaKaca = (c.warnaKaca + 1) % Kaca.NAMA.length);
+            }
+            case 2 -> {
+                saklar("Particle saat kena", () -> c.particleHit, () -> c.particleHit = !c.particleHit);
+                tombol(() -> "Jenis: " + nama(Efek.NAMA, c.jenisParticle),
+                    () -> c.jenisParticle = (c.jenisParticle + 1) % Efek.NAMA.length);
+                slider("Jumlah", "", 5, 40, 5, () -> c.jumlahParticle, v -> c.jumlahParticle = v);
+            }
+            default -> {
+                saklar("Kepala (mahkota)", () -> c.cosKepala, () -> c.cosKepala = !c.cosKepala);
+                saklar("Muka (visor)", () -> c.cosMuka, () -> c.cosMuka = !c.cosMuka);
+                saklar("Badan (inti energi)", () -> c.cosBadan, () -> c.cosBadan = !c.cosBadan);
+                saklar("Tangan (gelang)", () -> c.cosTangan, () -> c.cosTangan = !c.cosTangan);
+                saklar("Kaki (pelindung)", () -> c.cosKaki, () -> c.cosKaki = !c.cosKaki);
+                saklar("Sepatu", () -> c.cosSepatu, () -> c.cosSepatu = !c.cosSepatu);
+                tombol(() -> "Warna: " + nama(Cosmetic.WARNA_NAMA, c.warnaCosmetic),
+                    () -> c.warnaCosmetic = (c.warnaCosmetic + 1) % Cosmetic.WARNA_NAMA.length);
+            }
+        }
+
+        addRenderableWidget(new TombolKaca(width / 2 - 100, 204, 200, () -> "Selesai", this::onClose));
     }
 
-    private void menu(String nama, boolean hud, int y) {
-        Button b = Button.builder(Component.literal(nama), x -> {
-            tabHud = hud;
-            rebuildWidgets();
-        }).bounds(kiri() + 6, y, 72, 20).build();
-        b.active = tabHud != hud; // menu yang sedang dibuka tampak redup
-        addRenderableWidget(b);
+    private static String nama(String[] daftar, int i) {
+        return daftar[Math.floorMod(i, daftar.length)];
     }
 
-    private static String nyala(boolean v) {
-        return v ? "Nyala" : "Mati";
+    private int barisY() {
+        return 38 + baris++ * 22;
     }
 
-    private void tombol(Supplier<String> label, Runnable ubah) {
-        addRenderableWidget(Button.builder(Component.literal(label.get()), b -> {
-            ubah.run();
-            b.setMessage(Component.literal(label.get()));
-        }).bounds(kiri() + 96, 48 + baris++ * 24, 206, 20).build());
+    private void tombol(Supplier<String> label, Runnable aksi) {
+        addRenderableWidget(new TombolKaca(kiri() + 96, barisY(), 206, label, aksi));
     }
 
-    /** Slider 10% sampai 100%, naik per 10 */
-    private static final class Volume extends AbstractSliderButton {
-        Volume(int x, int y) {
-            super(x, y, 206, 20, Component.empty(),
-                (Math.max(10, Math.min(100, JarvisMod.config.volumeSuara * 100)) - 10) / 90.0);
-            updateMessage();
-        }
+    private void saklar(String label, BooleanSupplier nilai, Runnable ubah) {
+        tombol(() -> label + ": " + (nilai.getAsBoolean() ? "Nyala" : "Mati"), ubah);
+    }
 
-        private int persen() {
-            return 10 + (int) Math.round(value * 9) * 10;
-        }
-
-        @Override
-        protected void updateMessage() {
-            setMessage(Component.literal("Volume suara: " + persen() + "%"));
-        }
-
-        @Override
-        protected void applyValue() {
-            JarvisMod.config.volumeSuara = persen() / 100F;
-            value = (persen() - 10) / 90.0; // tombol geser menempel di kelipatan 10
-        }
+    private void slider(String nama, String satuan, int min, int maks, int langkah,
+                        java.util.function.IntSupplier ambil, java.util.function.IntConsumer simpan) {
+        addRenderableWidget(new SliderKaca(kiri() + 96, barisY(), 206, nama, satuan, min, maks, langkah,
+            ambil, simpan));
     }
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
-        // panel kaca digambar dulu supaya tombol berada di atasnya
-        Kaca.panel(g, kiri(), 40, 84, 90, 10);
-        Kaca.panel(g, kiri() + 90, 40, 218, 90, 10);
+        // panel digambar dulu supaya tombol berada di atasnya
+        Kaca.panel(g, kiri(), 32, 84, 166, 10);
+        Kaca.panel(g, kiri() + 90, 32, 218, 166, 10);
         super.render(g, mouseX, mouseY, delta);
-        g.drawCenteredString(font, title, width / 2, 20, 0xFFFFFFFF);
+        g.drawCenteredString(font, title, width / 2, 16, 0xFFFFFFFF);
     }
 
     @Override

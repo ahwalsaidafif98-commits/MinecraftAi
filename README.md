@@ -4,7 +4,7 @@
 
 ## Build jadi .jar
 Cara A (komputer): pasang JDK 25 dan Gradle 9.8.2, lalu di folder ini jalankan `gradle build`.
-Hasil: `build/libs/jarvis-2.4.0.jar` (jangan pakai yang berakhiran -sources).
+Hasil: `build/libs/jarvis-2.5.0.jar` (jangan pakai yang berakhiran -sources).
 
 Cara B (tanpa pasang apa-apa): buat repository GitHub, upload SEMUA isi folder ini termasuk
 folder `.github`, buka tab Actions, tunggu selesai, unduh artifact `jarvis-mod`.
@@ -12,7 +12,7 @@ folder `.github`, buka tab Actions, tunggu selesai, unduh artifact `jarvis-mod`.
 Kalau build gagal, kirim pesan error lengkapnya.
 
 ## Pasang
-Folder `mods`: jarvis-2.4.0.jar, Fabric API untuk 1.21.11, dan (untuk voice) Simple Voice Chat
+Folder `mods`: jarvis-2.5.0.jar, Fabric API untuk 1.21.11, dan (untuk voice) Simple Voice Chat
 untuk Fabric 1.21.11. Perlu Fabric Loader. Di server, Jarvis dipasang di server;
 Simple Voice Chat di server dan di setiap pemain.
 
@@ -57,7 +57,8 @@ Rumah dibangun di depanmu saat bilang selesai. Syarat bunuh: monster dimunculkan
 
 ## Suara
 `jarvis suara off` / `jarvis suara on`. Volume: "volumeSuara" (0.0 - 1.0). Dengan Mod Menu: Mods > Jarvis Ai > tombol pengaturan.
-Menu Sound: suara, arahan jalan, volume. Menu HUD: koordinat, nama biome, dynamic island.
+Menu Sound: suara, arahan jalan, volume. Menu HUD: koordinat, nama biome, dynamic island, warna kaca. Menu Particle: efek saat pukulan/tembakan kena.
+Menu Cosmetic: kepala, muka, badan, tangan, kaki, sepatu (hanya terlihat di layarmu; tekan F5).
 
 ## Pengaturan
 namaAi (kata panggil), maksJumlahItem, harga (nilai per item, makin tinggi makin berat syaratnya),
