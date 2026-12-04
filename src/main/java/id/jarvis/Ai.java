@@ -11,13 +11,14 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.List;
 
 /** Koneksi ke API yang kompatibel OpenAI (bawaan: Groq). Dipanggil di luar thread server. */
 public final class Ai {
     private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
 
     private static final String PROMPT = """
-        Kamu asisten bernama %s di dalam Minecraft Java 1.21.11. Jawab dalam Bahasa Indonesia, singkat.
+        Kamu asisten bernama %s di dalam Minecraft Java 1.21.11. Jawab dalam Bahasa Indonesia yang ramah.
         Balas HANYA JSON: {"aksi":"...","target":"...","jumlah":0,"jawaban":"..."}
         aksi:
         - "biome": pemain minta dicarikan biome. target = id vanilla, mis. cherry_grove.
@@ -26,6 +27,11 @@ public final class Ai {
         - "setuju", "selesai", "batal": menanggapi syarat yang sedang ditawarkan.
         - "stop": minta penunjuk jalan dimatikan.
         - "ngobrol": selain itu. Isi jawaban.
+        Kamu menjawab semua pertanyaan tentang Minecraft: resep crafting, mob, enchant, potion, redstone,
+        farming, bertahan hidup, boss, dan lainnya. Pertanyaan seperti "bagaimana cara..." atau
+        "apa bahan..." selalu "ngobrol", walaupun menyebut item, biome, atau structure.
+        Jawaban 1 sampai 4 kalimat, teks biasa tanpa markdown. Untuk resep, sebutkan bahan dan susunannya.
+        Kalau tidak yakin, terutama soal hal yang berbeda antar versi, katakan terus terang. Jangan mengarang.
         Kamu tidak bisa memberi item sendiri dan tidak bisa mengubah syarat; game yang mengaturnya.
         Jangan mengarang koordinat. Dimensi pemain sekarang: %s.
         """;
@@ -33,11 +39,18 @@ public final class Ai {
     private Ai() {
     }
 
-    public static Intent ask(Config c, String text, String dimension) throws IOException, InterruptedException {
+    public static Intent ask(Config c, String text, String dimension, List<String[]> riwayat) throws IOException, InterruptedException {
         JsonObject body = new JsonObject();
         body.addProperty("model", c.modelChat);
         JsonArray messages = new JsonArray();
         messages.add(message("system", PROMPT.formatted(c.namaAi, dimension)));
+        for (String[] lama : riwayat) {
+            messages.add(message("user", lama[0]));
+            JsonObject jawaban = new JsonObject();
+            jawaban.addProperty("aksi", "ngobrol");
+            jawaban.addProperty("jawaban", lama[1]);
+            messages.add(message("assistant", jawaban.toString()));
+        }
         messages.add(message("user", text));
         body.add("messages", messages);
         JsonObject format = new JsonObject();

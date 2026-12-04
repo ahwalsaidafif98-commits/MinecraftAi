@@ -34,7 +34,7 @@ public final class Parser {
     private static final Pattern CARI = Pattern.compile(
         "^(?:tolong )?(?:cari|carikan|cariin|temukan)(?: kan)?(?: saya| aku)? (?:(biome|bioma|structure|struktur) )?(.+)$");
     private static final Pattern MINTA = Pattern.compile(
-        "^(?:tolong )?(?:minta|kasih|beri|berikan)(?: saya| aku)? (?:(\\d{1,4}) )?(.+)$");
+        "^(?:tolong )?(?:minta|kasih|beri|berikan)(?! tahu| tau)(?: saya| aku)? (?:(\\d{1,4}) )?(.+)$");
 
     private Parser() {
     }
@@ -71,6 +71,23 @@ public final class Parser {
         int sb = b.length() - i;
         if (sa == 0 || sb == 0) return true;
         return a.substring(i + (sa >= sb ? 1 : 0)).equals(b.substring(i + (sb >= sa ? 1 : 0)));
+    }
+
+    public static boolean terimaKasih(String teks) {
+        String t = teks.toLowerCase(Locale.ROOT).replaceAll("[^a-z ]+", " ").replaceAll("\\s+", " ").trim();
+        return t.matches("((ok|oke|wah|siap|sip) )?(terima ?kasih|makasih|makasi|trims|thanks|thank you|thx)"
+            + "( (banyak|banget|ya|yah|bro|bang|atas bantuannya|sudah bantu|sudah bantuin))*");
+    }
+
+    /** "terima kasih jarvis": untuk ucapan terima kasih, nama boleh di belakang. */
+    public static String namaDiBelakang(String pesan, String nama, boolean suara) {
+        String[] kata = pesan.trim().split("[\\s,.!?]+");
+        if (kata.length < 2) return null;
+        String akhir = kata[kata.length - 1].toLowerCase(Locale.ROOT);
+        String n = nama.toLowerCase(Locale.ROOT);
+        if (!akhir.equals(n) && !(suara && n.length() >= 5 && mirip(akhir, n))) return null;
+        String sisa = String.join(" ", java.util.Arrays.copyOf(kata, kata.length - 1));
+        return terimaKasih(sisa) ? sisa : null;
     }
 
     public static Intent parse(String text) {

@@ -4,7 +4,7 @@
 
 ## Build jadi .jar
 Cara A (komputer): pasang JDK 25 dan Gradle 9.8.2, lalu di folder ini jalankan `gradle build`.
-Hasil: `build/libs/jarvis-1.4.0.jar` (jangan pakai yang berakhiran -sources).
+Hasil: `build/libs/jarvis-1.5.0.jar` (jangan pakai yang berakhiran -sources).
 
 Cara B (tanpa pasang apa-apa): buat repository GitHub, upload SEMUA isi folder ini termasuk
 folder `.github`, buka tab Actions, tunggu selesai, unduh artifact `jarvis-mod`.
@@ -12,7 +12,7 @@ folder `.github`, buka tab Actions, tunggu selesai, unduh artifact `jarvis-mod`.
 Kalau build gagal, kirim pesan error lengkapnya.
 
 ## Pasang
-Folder `mods`: jarvis-1.4.0.jar, Fabric API untuk 1.21.11, dan (untuk voice) Simple Voice Chat
+Folder `mods`: jarvis-1.5.0.jar, Fabric API untuk 1.21.11, dan (untuk voice) Simple Voice Chat
 untuk Fabric 1.21.11. Perlu Fabric Loader. Di server, Jarvis dipasang di server;
 Simple Voice Chat di server dan di setiap pemain.
 
@@ -24,6 +24,7 @@ lalu restart. Jangan bagikan file itu.
 - jarvis cari biome hutan sakura
 - jarvis cari structure desa
 - jarvis minta 5 diamond
+- terima kasih jarvis
 - jarvis stop   (matikan penunjuk jalan)
 - jarvis setuju / jarvis selesai / jarvis batal
 - jarvis apa bahan untuk membuat beacon?   (butuh apiKey)

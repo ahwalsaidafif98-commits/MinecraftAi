@@ -2,6 +2,8 @@ package id.jarvis;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -32,6 +34,8 @@ public class JarvisMod implements ModInitializer {
     /** Untuk "jarvis status" */
     static final Map<UUID, Integer> PAKET_SUARA = new ConcurrentHashMap<>();
     private static final Map<UUID, String> TERAKHIR = new ConcurrentHashMap<>();
+    /** Tanya jawab terakhir tiap pemain, supaya pertanyaan lanjutan nyambung */
+    private static final Map<UUID, List<String[]>> RIWAYAT = new ConcurrentHashMap<>();
 
     @Override
     public void onInitialize() {
@@ -42,6 +46,7 @@ public class JarvisMod implements ModInitializer {
             server = null;
             PAKET_SUARA.clear();
             TERAKHIR.clear();
+            RIWAYAT.clear();
             Actions.reset();
             Guide.reset();
         });
@@ -49,7 +54,9 @@ public class JarvisMod implements ModInitializer {
         ServerTickEvents.END_SERVER_TICK.register(Guide::tick);
 
         ServerMessageEvents.CHAT_MESSAGE.register((message, sender, params) -> {
-            String command = Parser.stripName(message.signedContent(), config.namaAi);
+            String awal = Parser.stripName(message.signedContent(), config.namaAi);
+            String command = awal != null ? awal
+                : Parser.namaDiBelakang(message.signedContent(), config.namaAi, false);
             if (command != null) {
                 UUID id = sender.getUUID();
                 // dijalankan setelah pesan chat pemain tampil
@@ -97,6 +104,11 @@ public class JarvisMod implements ModInitializer {
             return;
         }
 
+        if (Parser.terimaKasih(command)) {
+            Actions.say(player, "Sama-sama! Senang bisa membantu. Panggil aku lagi kalau butuh.");
+            return;
+        }
+
         Intent local = Parser.parse(command);
         // perintah pendek dan jelas tidak perlu AI
         if (local != null && (local.target().isEmpty() || config.key().isEmpty())) {
@@ -117,10 +129,11 @@ public class JarvisMod implements ModInitializer {
         LAST_CALL.put(id, now);
         String dimension = player.level().dimension().identifier().toString();
         Config c = config;
+        List<String[]> riwayat = List.copyOf(RIWAYAT.getOrDefault(id, List.of()));
         WORKERS.execute(() -> {
             Intent result;
             try {
-                result = Ai.ask(c, command, dimension);
+                result = Ai.ask(c, command, dimension, riwayat);
             } catch (Exception e) {
                 System.err.println("[Jarvis] " + e);
                 result = local != null ? local
@@ -129,9 +142,19 @@ public class JarvisMod implements ModInitializer {
             Intent intent = Parser.koreksi(command, result);
             s.execute(() -> {
                 ServerPlayer p = s.getPlayerList().getPlayer(id);
-                if (p != null) Actions.run(p, intent);
+                if (p == null) return;
+                if (intent.aksi().equals("ngobrol")) ingat(id, command, intent.jawaban());
+                Actions.run(p, intent);
             });
         });
+    }
+
+    /** Hanya di thread server. Simpan 4 tanya jawab terakhir. */
+    private static void ingat(UUID id, String tanya, String jawab) {
+        List<String[]> list = new ArrayList<>(RIWAYAT.getOrDefault(id, List.of()));
+        list.add(new String[] {tanya, jawab});
+        if (list.size() > 4) list.remove(0);
+        RIWAYAT.put(id, list);
     }
 
     /** Dipanggil dari Voice setelah satu kalimat selesai direkam */
@@ -147,7 +170,8 @@ public class JarvisMod implements ModInitializer {
             try {
                 String heard = Ai.transcribe(c, wav).trim();
                 TERAKHIR.put(id, "terdengar \"" + heard + "\"");
-                String command = Parser.stripNameSuara(heard, c.namaAi);
+                String awal = Parser.stripNameSuara(heard, c.namaAi);
+                String command = awal != null ? awal : Parser.namaDiBelakang(heard, c.namaAi, true);
                 if (command == null) {
                     // di atas hotbar saja, supaya obrolan biasa tidak memenuhi chat
                     tell(s, id, "Terdengar: \"" + heard + "\" (awali dengan Jarvis)", true);
