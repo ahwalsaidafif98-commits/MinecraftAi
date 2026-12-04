@@ -45,6 +45,8 @@ public class Config {
     /** 0 tanpa topi, 1 Natal, 2 rubah, 3 axolotl */
     public int topi;
     public boolean cosBoneka;
+    /** sembunyikan tampilan armor sendiri (perlindungannya tetap ada) */
+    public boolean sembunyikanArmor;
     /** warna topi dan boneka */
     public int warnaImut = 0;
     public int warnaCosmetic = 0;

@@ -85,6 +85,9 @@ final class PengaturanScreen extends Screen {
                 addRenderableWidget(new TombolKaca(kiri() + 120, 38 + 5 * 22, 192,
                     () -> "Warna topi & boneka: " + nama(Cosmetic.IMUT_NAMA, c.warnaImut),
                     () -> c.warnaImut = (c.warnaImut + 1) % Cosmetic.IMUT_NAMA.length));
+                addRenderableWidget(new TombolKaca(kiri() + 120, 38 + 6 * 22, 192,
+                    () -> "Armor: " + (c.sembunyikanArmor ? "Disembunyikan" : "Terlihat"),
+                    () -> c.sembunyikanArmor = !c.sembunyikanArmor));
             }
         }
 

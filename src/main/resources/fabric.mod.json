@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "jarvis",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "name": "Yuki & Jarvis Ai",
   "icon": "assets/jarvis/icon.png",
   "description": "Asisten AI: cari biome/structure, minta item dengan syarat, lewat chat atau voice.",
@@ -12,6 +12,7 @@
     "modmenu": ["id.jarvis.client.ModMenuJarvis"],
     "voicechat": ["id.jarvis.Voice"]
   },
+  "mixins": ["jarvis.mixins.json"],
   "depends": {
     "fabricloader": ">=0.18.1",
     "minecraft": "1.21.11",
