@@ -50,7 +50,7 @@ public final class Prices {
                 return new Syarat(Jenis.XP, "level", Math.max(1, total / 250));
             case 1: {
                 String[] mob = {"minecraft:zombie", "minecraft:skeleton", "minecraft:spider"};
-                return new Syarat(Jenis.BUNUH, mob[r.nextInt(mob.length)], Math.max(1, total / 200));
+                return new Syarat(Jenis.BUNUH, mob[r.nextInt(mob.length)], Math.max(5, Math.min(15, total / 130)));
             }
             default: {
                 String bayar = total > 500 ? "minecraft:iron_ingot"

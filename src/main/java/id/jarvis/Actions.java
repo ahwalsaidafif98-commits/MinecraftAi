@@ -2,6 +2,15 @@ package id.jarvis;
 
 import com.mojang.datafixers.util.Pair;
 import java.util.List;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.Difficulty;
+import net.minecraft.core.Direction;
+import java.util.ArrayList;
 import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
@@ -27,9 +36,10 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 /** Semua method di sini harus dipanggil di thread server. */
 public final class Actions {
     private static final class Tawaran {
-        String itemId;
-        int jumlah;
+        Hadiah hadiah;
         Prices.Syarat syarat;
+        /** Mob syarat yang sedang hidup */
+        final List<Entity> mob = new ArrayList<>();
         boolean diterima;
         int progres;
     }
@@ -52,10 +62,12 @@ public final class Actions {
             case "biome" -> biome(player, intent.target());
             case "structure" -> structure(player, intent.target());
             case "item" -> offer(player, intent.target(), intent.jumlah());
+            case "rumah" -> offerRumah(player, intent.target(), intent.jumlah());
+            case "disc" -> offerDisc(player, intent.target());
+            case "resep" -> resep(player, intent.target());
             case "setuju" -> accept(player);
             case "selesai" -> finish(player);
-            case "batal" -> say(player, TAWARAN.remove(player.getUUID()) != null
-                ? "Oke, dibatalkan." : "Tidak ada permintaan yang aktif.");
+            case "batal" -> cancel(player);
             case "stop" -> say(player, Guide.stop(player.getUUID())
                 ? "Penunjuk jalan dimatikan." : "Tidak ada penunjuk jalan yang aktif.");
             default -> say(player, intent.jawaban().isBlank() ? "Maaf, aku belum paham." : intent.jawaban());
@@ -140,15 +152,6 @@ public final class Actions {
     }
 
     private static void offer(ServerPlayer player, String target, int amount) {
-        if (player.level().getServer().isDedicatedServer() && !JarvisMod.config.itemDiServer) {
-            say(player, "Di server ini aku tidak memberi item. Aku masih bisa mencarikan biome dan structure.");
-            return;
-        }
-        Tawaran old = TAWARAN.get(player.getUUID());
-        if (old != null && old.diterima) {
-            say(player, "Selesaikan dulu syarat yang lama (" + describe(old) + "), atau bilang batal.");
-            return;
-        }
         String id = "minecraft:" + clean(target);
         if (item(id) == null || Prices.dilarang(id)) {
             say(player, "Item \"" + clean(target) + "\" tidak ada atau tidak boleh kuberikan.");
@@ -160,13 +163,122 @@ public final class Actions {
             say(player, "Itu terlalu banyak atau terlalu mahal. Coba jumlah lebih sedikit.");
             return;
         }
+        Item item = item(id);
+        tawarkan(player, id, (int) total, new Hadiah() {
+            @Override
+            public String nama() {
+                return n + "x " + clean(id);
+            }
+
+            @Override
+            public void beri(ServerPlayer p) {
+                give(p, item, n);
+            }
+        });
+    }
+
+    private static void offerRumah(ServerPlayer player, String gaya, int ukuran) {
+        Rumah rumah = Rumah.buat(gaya, ukuran);
+        if (rumah == null) {
+            say(player, "Gaya rumah yang bisa kubuat: " + Rumah.daftarGaya() + ".");
+            return;
+        }
+        tawarkan(player, "", rumah.nilai(), rumah);
+    }
+
+    private static void offerDisc(ServerPlayer player, String nama) {
+        Musik musik = Musik.cari(nama);
+        if (musik == null) {
+            List<String> ada = Musik.daftar();
+            say(player, ada.isEmpty()
+                ? "Belum ada lagu. Taruh file .wav di folder config/jarvis-musik."
+                : "Lagu yang tersedia: " + String.join(", ", ada) + ".");
+            return;
+        }
+        tawarkan(player, "", 400, musik);
+    }
+
+    private static void resep(ServerPlayer player, String target) {
+        Item item = item("minecraft:" + clean(target));
+        if (item == null) {
+            say(player, "Aku tidak kenal item \"" + clean(target) + "\".");
+            return;
+        }
+        List<String> baris = Resep.cari(player, item);
+        if (baris.isEmpty()) {
+            say(player, clean(target) + " tidak punya resep meja kerja.");
+            return;
+        }
+        say(player, "Resep " + clean(target) + ":");
+        baris.forEach(b -> player.sendSystemMessage(Component.literal("  " + b)));
+    }
+
+    private static void tawarkan(ServerPlayer player, String itemId, int nilai, Hadiah hadiah) {
+        if (player.level().getServer().isDedicatedServer() && !JarvisMod.config.itemDiServer) {
+            say(player, "Di server ini aku tidak memberi item, disc, atau rumah.");
+            return;
+        }
+        Tawaran old = TAWARAN.get(player.getUUID());
+        if (old != null && old.diterima) {
+            say(player, "Selesaikan dulu syarat yang lama (" + describe(old) + "), atau bilang batal.");
+            return;
+        }
         Tawaran t = new Tawaran();
-        t.itemId = id;
-        t.jumlah = n;
-        t.syarat = Prices.buat(id, (int) total, RANDOM);
+        t.hadiah = hadiah;
+        t.syarat = Prices.buat(itemId, nilai, RANDOM);
+        // di mode damai monster tidak bisa muncul
+        while (t.syarat.jenis() == Prices.Jenis.BUNUH && player.level().getDifficulty() == Difficulty.PEACEFUL) {
+            t.syarat = Prices.buat(itemId, nilai, RANDOM);
+        }
         TAWARAN.put(player.getUUID(), t);
-        say(player, "Boleh, " + n + "x " + clean(id) + ". Syaratnya: " + describe(t)
+        say(player, "Boleh, " + hadiah.nama() + ". Syaratnya: " + describe(t)
             + ". Bilang \"" + JarvisMod.config.namaAi + " setuju\" atau \"" + JarvisMod.config.namaAi + " batal\".");
+    }
+
+    private static void cancel(ServerPlayer player) {
+        Tawaran t = TAWARAN.remove(player.getUUID());
+        if (t != null) buang(t);
+        say(player, t != null ? "Oke, dibatalkan." : "Tidak ada permintaan yang aktif.");
+    }
+
+    private static void buang(Tawaran t) {
+        t.mob.forEach(Entity::discard);
+        t.mob.clear();
+    }
+
+    /** Munculkan mob di sekitar pemain, paling banyak 5 sekaligus. */
+    private static void gelombang(ServerPlayer player, Tawaran t) {
+        buang(t);
+        ServerLevel level = player.level();
+        EntityType<?> jenis = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(t.syarat.target()));
+        int mau = Math.min(5, t.syarat.jumlah() - t.progres);
+        for (int coba = 0; coba < 200 && t.mob.size() < mau; coba++) {
+            double sudut = RANDOM.nextDouble() * Math.PI * 2;
+            int jauh = 5 + RANDOM.nextInt(6);
+            BlockPos dasar = player.blockPosition().offset(
+                (int) Math.round(Math.cos(sudut) * jauh), 0, (int) Math.round(Math.sin(sudut) * jauh));
+            for (int dy = 4; dy >= -4; dy--) {
+                BlockPos p = dasar.above(dy);
+                if (!level.getBlockState(p.below()).isFaceSturdy(level, p.below(), Direction.UP)
+                    || !kosong(level, p) || !kosong(level, p.above())) continue;
+                Entity e = jenis.spawn(level, p, EntitySpawnReason.COMMAND);
+                if (e instanceof Mob mob) {
+                    mob.setPersistenceRequired();
+                    // helm supaya zombie dan skeleton tidak terbakar matahari
+                    mob.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
+                    mob.setDropChance(EquipmentSlot.HEAD, 0F);
+                    t.mob.add(mob);
+                }
+                break;
+            }
+        }
+        say(player, t.mob.isEmpty()
+            ? "Tidak ada tempat untuk memunculkan monster. Pindah ke area lapang lalu bilang setuju lagi."
+            : t.mob.size() + " " + t.syarat.target().replace("minecraft:", "") + " muncul. Hati-hati!");
+    }
+
+    private static boolean kosong(ServerLevel level, BlockPos p) {
+        return level.getBlockState(p).getCollisionShape(level, p).isEmpty() && level.getFluidState(p).isEmpty();
     }
 
     private static String describe(Tawaran t) {
@@ -182,12 +294,14 @@ public final class Actions {
     private static void accept(ServerPlayer player) {
         Tawaran t = TAWARAN.get(player.getUUID());
         if (t == null) {
-            say(player, "Belum ada tawaran. Minta item dulu.");
+            say(player, "Belum ada tawaran. Minta sesuatu dulu.");
             return;
         }
         t.diterima = true;
         say(player, "Sepakat: " + describe(t) + ". Kalau sudah siap, bilang \""
             + JarvisMod.config.namaAi + " selesai\".");
+        // bilang setuju lagi = munculkan ulang mob yang hilang
+        if (t.syarat.jenis() == Prices.Jenis.BUNUH && t.progres < t.syarat.jumlah()) gelombang(player, t);
     }
 
     private static void finish(ServerPlayer player) {
@@ -206,12 +320,17 @@ public final class Actions {
             say(player, "Syaratnya belum terpenuhi: " + describe(t) + ".");
             return;
         }
+        String halangan = t.hadiah.halangan(player);
+        if (halangan != null) {
+            say(player, halangan);
+            return;
+        }
         if (s.jenis() == Prices.Jenis.XP) player.giveExperienceLevels(-s.jumlah());
         if (s.jenis() == Prices.Jenis.ITEM) take(player.getInventory(), item(s.target()), s.jumlah());
         TAWARAN.remove(player.getUUID());
-        give(player, item(t.itemId), t.jumlah);
-        say(player, "Syarat terpenuhi. " + t.jumlah + "x " + t.itemId.replace("minecraft:", "")
-            + " sudah kuberikan.");
+        buang(t);
+        t.hadiah.beri(player);
+        say(player, "Syarat terpenuhi. " + t.hadiah.nama() + " sudah kuberikan.");
     }
 
     private static int count(Inventory inv, Item item) {
@@ -244,14 +363,23 @@ public final class Actions {
         }
     }
 
-    public static void onKill(ServerPlayer player, LivingEntity victim) {
-        Tawaran t = TAWARAN.get(player.getUUID());
-        if (t == null || !t.diterima || t.syarat.jenis() != Prices.Jenis.BUNUH) return;
-        if (!BuiltInRegistries.ENTITY_TYPE.getKey(victim.getType()).toString().equals(t.syarat.target())) return;
-        if (t.progres < t.syarat.jumlah()) {
-            t.progres++;
-            say(player, "Progres: " + describe(t));
-        }
+    /** Hanya mob yang dimunculkan Jarvis yang dihitung. */
+    public static void onDeath(LivingEntity korban, Entity pembunuh) {
+        TAWARAN.forEach((id, t) -> {
+            if (!t.mob.remove(korban)) return;
+            ServerPlayer player = ((ServerLevel) korban.level()).getServer().getPlayerList().getPlayer(id);
+            if (player == null) return;
+            if (pembunuh == player) {
+                t.progres++;
+                say(player, "Progres: " + describe(t));
+            }
+            if (t.mob.isEmpty() && t.progres < t.syarat.jumlah()) gelombang(player, t);
+        });
+    }
+
+    /** Buang mob syarat sebelum world disimpan */
+    public static void bersihkanMob() {
+        TAWARAN.values().forEach(Actions::buang);
     }
 
     /** Dipanggil saat server berhenti, supaya tawaran tidak terbawa ke world lain. */

@@ -51,6 +51,8 @@ public class JarvisMod implements ModInitializer {
             Guide.reset();
         });
 
+        ServerLifecycleEvents.SERVER_STOPPING.register(s -> Actions.bersihkanMob());
+        Musik.register();
         ServerTickEvents.END_SERVER_TICK.register(Guide::tick);
 
         ServerMessageEvents.CHAT_MESSAGE.register((message, sender, params) -> {
@@ -65,7 +67,7 @@ public class JarvisMod implements ModInitializer {
         });
 
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
-            if (source.getEntity() instanceof ServerPlayer player) Actions.onKill(player, entity);
+            Actions.onDeath(entity, source.getEntity());
         });
     }
 
@@ -111,13 +113,13 @@ public class JarvisMod implements ModInitializer {
 
         Intent local = Parser.parse(command);
         // perintah pendek dan jelas tidak perlu AI
-        if (local != null && (local.target().isEmpty() || config.key().isEmpty())) {
+        if (local != null && (local.target().isEmpty() || local.aksi().equals("disc") || config.key().isEmpty())) {
             Actions.run(player, local);
             return;
         }
         if (config.key().isEmpty()) {
             Actions.say(player, "Tanpa apiKey aku cuma paham: cari biome/structure <nama>, "
-                + "minta <jumlah> <item>, setuju, selesai, batal.");
+                + "minta <jumlah> <item>, buatkan rumah <gaya>, resep <item>, disc <lagu>, setuju, selesai, batal.");
             return;
         }
 

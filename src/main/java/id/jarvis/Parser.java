@@ -31,6 +31,13 @@ public final class Parser {
         "end_city", "igloo", "pillager_outpost", "mineshaft", "trial_chambers", "trail_ruins", "ruined_portal",
         "buried_treasure", "ocean_ruin", "nether_fossil");
 
+    private static final Pattern RUMAH = Pattern.compile(
+        "^(?:tolong )?(?:buat|buatkan|bikin|bikinkan|bangun|bangunkan)(?: saya| aku| kita)? (?:sebuah )?rumah(?: (.+))?$");
+    private static final Pattern DISC = Pattern.compile(
+        "^(?:tolong )?(?:(?:buat|buatkan|bikin|bikinkan|minta)(?: saya| aku| kita)? )?(?:music |musik )?disc(?: lagu)?(?: (.+))?$");
+    private static final Pattern RESEP = Pattern.compile(
+        "^(?:resep|cara (?:craft|crafting|buat|membuat|bikin)) (.+)$");
+
     private static final Pattern CARI = Pattern.compile(
         "^(?:tolong )?(?:cari|carikan|cariin|temukan)(?: kan)?(?: saya| aku)? (?:(biome|bioma|structure|struktur) )?(.+)$");
     private static final Pattern MINTA = Pattern.compile(
@@ -98,7 +105,19 @@ public final class Parser {
 
         if (t.matches("(stop|berhenti|matikan)( penunjuk( jalan)?)?")) return new Intent("stop", "", 0, "");
 
-        Matcher m = CARI.matcher(t);
+        Matcher m = RUMAH.matcher(t);
+        if (m.matches()) {
+            String sisa = m.group(1) == null ? "" : m.group(1);
+            int ukuran = sisa.contains("kecil") ? 1 : sisa.contains("besar") ? 3 : 2;
+            String gaya = sisa.replaceAll("\\b(gaya|bergaya|kecil|sedang|besar|yang|dong|ya)\\b", " ").trim();
+            return new Intent("rumah", gaya, ukuran, "");
+        }
+        m = DISC.matcher(t);
+        if (m.matches()) return new Intent("disc", m.group(1) == null ? "" : m.group(1), 0, "");
+        m = RESEP.matcher(t);
+        if (m.matches()) return new Intent("resep", toId(m.group(1)), 0, "");
+
+        m = CARI.matcher(t);
         if (m.matches()) {
             String id = toId(m.group(2));
             // tanpa kata biome/structure: tebak dari nama
