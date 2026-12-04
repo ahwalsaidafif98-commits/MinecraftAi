@@ -43,6 +43,11 @@ public final class Parser {
     private static final Pattern MINTA = Pattern.compile(
         "^(?:tolong )?(?:minta|kasih|beri|berikan)(?! tahu| tau)(?: saya| aku)? (?:(\\d{1,4}) )?(.+)$");
 
+    private static final Pattern JUMLAH_DEPAN = Pattern.compile(
+        "^(?:x ?)?(\\d{1,4}) ?(?:x|buah|biji)? (.+)$");
+    private static final Pattern JUMLAH_BELAKANG = Pattern.compile(
+        "^(.+?) (?:x ?)?(\\d{1,4}) ?(?:x|buah|biji)?$");
+
     private Parser() {
     }
 
@@ -136,11 +141,18 @@ public final class Parser {
         m = MINTA.matcher(t);
         if (m.matches()) {
             int n = m.group(1) == null ? 1 : Integer.parseInt(m.group(1));
-            String nama = m.group(2);
-            Matcher belakang = Pattern.compile("^(.+?) (\\d{1,4})$").matcher(nama); // "minta diamond 5"
-            if (m.group(1) == null && belakang.matches()) {
-                nama = belakang.group(1);
-                n = Integer.parseInt(belakang.group(2));
+            String nama = m.group(2).replaceAll("\\b(dong|ya|tolong)\\b", " ").replaceAll("\\s+", " ").trim();
+            if (m.group(1) == null) {
+                // jumlah di depan atau belakang: "64x diamond", "diamond 64x", "diamond x64", "diamond 64 buah"
+                Matcher depan = JUMLAH_DEPAN.matcher(nama);
+                Matcher belakang = JUMLAH_BELAKANG.matcher(nama);
+                if (depan.matches()) {
+                    n = Integer.parseInt(depan.group(1));
+                    nama = depan.group(2);
+                } else if (belakang.matches()) {
+                    n = Integer.parseInt(belakang.group(2));
+                    nama = belakang.group(1);
+                }
             }
             return new Intent("item", toId(nama), n, "");
         }
