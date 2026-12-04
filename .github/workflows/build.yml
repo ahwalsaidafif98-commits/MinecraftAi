@@ -24,3 +24,9 @@ jobs:
         with:
           name: jarvis-mod
           path: build/libs/*.jar
+          OUT=$(ls build/libs/jarvis*.jar | grep -v sources | head -1)
+          echo "isi jar: $OUT"
+          unzip -l "$OUT" | grep -iE 'mixin|refmap'
+          unzip -p "$OUT" jarvis.mixins.json
+          unzip -p "$OUT" '*refmap*.json' || true
+          javap -v -p -classpath "$OUT" id.jarvis.mixin.AvatarRendererMixin | grep -E 'method=|value=|class_[0-9]+|method_[0-9]+' | head -30
