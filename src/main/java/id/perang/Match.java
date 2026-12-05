@@ -23,6 +23,7 @@ final class Match {
     static final int FREE_TICKS = 20 * 60 * 20;
     private static final int LOAD_TICKS = 60;
     private static final int MOVE_TICKS = 100;
+    private static final int GRACE_TICKS = 200;   // 10 detik bersiap di medan perang
     private static final int MAX_ALLIES = 5;
 
     private static Match current;
@@ -178,6 +179,8 @@ final class Match {
             return;
         }
 
+        if (phase == Phase.FINAL && ticks == GRACE_TICKS) title("PERANG!");
+
         int alive = 0;
         int enemies = 0;
         for (Bot bot : bots) {
@@ -221,8 +224,8 @@ final class Match {
             mob.setCustomName(Component.literal(BotNames.ALL.get(n)));
             mob.setCustomNameVisible(true);
             mob.setPersistenceRequired();
-            // 1 dari 10 bot suka menyerang duluan saat masa bebas
-            if (level.addFreshEntity(mob)) bots.add(new Bot(mob, n % 10 == 9));
+            // 1 dari 6 bot suka menyerang duluan saat masa bebas
+            if (level.addFreshEntity(mob)) bots.add(new Bot(mob, n % 6 == 5));
         }
         Cmd.run(server, "team remove perang_tim");
         Cmd.run(server, "team add perang_tim");
@@ -273,10 +276,10 @@ final class Match {
             // Peserta 0 = pemain; teman satu tim ditaruh di dekatnya
             Bot bot = i == 0 ? null : living.get(i - 1);
             double angle = i * Math.PI * 2 / slots;
-            int x = battle.getX() + (int) Math.round(Math.cos(angle) * 30);
-            int z = battle.getZ() + (int) Math.round(Math.sin(angle) * 30);
+            int x = battle.getX() + (int) Math.round(Math.cos(angle) * 45);
+            int z = battle.getZ() + (int) Math.round(Math.sin(angle) * 45);
             if (bot != null && bot.ally) {
-                x = battle.getX() + 30 + (i % 3) - 1;
+                x = battle.getX() + 45 + (i % 3) - 1;
                 z = battle.getZ() + (i % 2) * 2 - 1;
             }
             int y = Arena.surface(level, x, z);
@@ -290,11 +293,11 @@ final class Match {
         Cmd.run(server, "effect give " + playerName + " minecraft:instant_health 1 4");
         Cmd.run(server, "effect give " + playerName + " minecraft:resistance 8 4");
         Cmd.run(server, "worldborder center " + battle.getX() + " " + battle.getZ());
-        Cmd.run(server, "worldborder set 100");
-        Cmd.run(server, "worldborder set 24 300s");
+        Cmd.run(server, "worldborder set 120");
+        Cmd.run(server, "worldborder set 30 420s");
         phase = Phase.FINAL;
         ticks = 0;
-        title("PERANG!");
+        title("BERSIAP! 10 detik");
     }
 
     private void died(Bot bot) {
@@ -366,7 +369,7 @@ final class Match {
     }
 
     boolean fighting() {
-        return phase == Phase.FREE || phase == Phase.FINAL;
+        return phase == Phase.FREE || (phase == Phase.FINAL && ticks >= GRACE_TICKS);
     }
 
     Phase phase() {

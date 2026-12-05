@@ -4,7 +4,7 @@ plugins {
 
 version = '2.0.0'
 group = 'id.perang'
-base { archivesName = 'perang' }
+base { archivesName = 'survival-games' }
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"

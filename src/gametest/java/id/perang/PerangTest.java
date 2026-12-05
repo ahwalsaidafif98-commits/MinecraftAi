@@ -38,12 +38,15 @@ public class PerangTest {
         helper.runAfterDelay(12000, () -> report("bebas menit 5"));
         helper.runAfterDelay(18000, () -> report("bebas menit 10"));
         helper.runAfterDelay(29900, () -> report("bebas menit 20"));
-        helper.runAfterDelay(30600, () -> {
+        helper.runAfterDelay(29950, () -> Cmd.verbose = true);
+        helper.runAfterDelay(30400, () -> report("perang akhir, 10 detik pertama"));
+        helper.runAfterDelay(31300, () -> {
             report("perang akhir");
             Match match = Match.current();
             check(match == null || match.phase() == Match.Phase.FINAL, "perang akhir");
         });
         helper.runAfterDelay(34000, () -> {
+            Cmd.verbose = false;
             report("akhir tes");
             Match.stop(server);
             helper.succeed();

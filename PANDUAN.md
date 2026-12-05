@@ -1,9 +1,9 @@
-# Survival 40 (versi 2.0.0) - mod Fabric untuk Minecraft Java 26.2
+# Survival Games (versi 2.0.0) - mod Fabric untuk Minecraft Java 26.2
 
 Senjata api dan map tembak-tembakan sudah dihapus.
 
 ## Pasang
-Fabric Loader 0.19.3+, Fabric API 26.2, dan perang-2.0.0.jar di folder mods. Hapus jar versi lama.
+Fabric Loader 0.19.3+, Fabric API 26.2, dan survival-games-2.0.0.jar di folder mods. Hapus jar versi lama.
 
 ## Cara main (pakai WORLD BARU)
     /perang mulai         -> mulai (inventory harus kosong)
@@ -15,7 +15,7 @@ Fabric Loader 0.19.3+, Fabric API 26.2, dan perang-2.0.0.jar di folder mods. Hap
    (bangunan di area itu akan tertimpa).
 2. Masa damai 5 menit: rebut barang dari piramida 165 chest. Bot juga membuka chest dan memakai armor.
 3. Masa bebas 20 menit: boleh membunuh. Beberapa bot suka menyerang duluan; yang sekarat akan kabur.
-4. Perang akhir: semua yang hidup dipindah 2000-4000 blok ke tempat acak. Zona mengecil.
+4. Perang akhir: semua yang hidup dipindah 2000-4000 blok ke tempat acak. 10 detik bersiap, zona mengecil.
 
 Tim: klik kanan bot untuk mengajak (maksimal 5), klik kanan lagi untuk mengeluarkan.
 Memukul teman = pengkhianatan, dia keluar dari tim. Menang kalau semua bot di luar timmu tumbang.

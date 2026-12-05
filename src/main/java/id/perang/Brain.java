@@ -32,15 +32,16 @@ final class Brain {
                 || (bot.enemy == player && (bot.ally || player.isCreative() || player.isSpectator())))) {
             bot.enemy = null;
         }
+        if (match.phase() == Match.Phase.FINAL && !match.fighting()) return;
         if (match.phase() == Match.Phase.FINAL) {
             if (bot.enemy == null || RANDOM.nextInt(8) == 0) bot.enemy = nearestEnemy(match, bot, player, 200);
         } else if (match.phase() == Match.Phase.FREE && bot.enemy == null && bot.aggressive && !bot.ally
-                && mob.getHealth() > 14 && RANDOM.nextInt(240) == 0) {
-            bot.enemy = nearestEnemy(match, bot, player, 8);
+                && mob.getHealth() > 10 && RANDOM.nextInt(80) == 0) {
+            bot.enemy = nearestEnemy(match, bot, player, 20);
         }
 
         // Di masa bebas, bot yang sekarat memilih kabur
-        if (match.phase() == Match.Phase.FREE && bot.enemy != null && !bot.ally && mob.getHealth() < 10) {
+        if (match.phase() == Match.Phase.FREE && bot.enemy != null && !bot.ally && !bot.aggressive && mob.getHealth() < 6) {
             double dx = mob.getX() - bot.enemy.getX();
             double dz = mob.getZ() - bot.enemy.getZ();
             double length = Math.max(1, Math.sqrt(dx * dx + dz * dz));
@@ -117,7 +118,7 @@ final class Brain {
             return;
         }
         if (bot.chest == null) {
-            if (!Gear.fullDiamond(mob) && RANDOM.nextInt(4) == 0) bot.chest = chooseChest(match, bot);
+            if (!Gear.fullDiamond(mob) && RANDOM.nextInt(30) == 0) bot.chest = chooseChest(match, bot);
             bot.walkTicks = 0;
             if (bot.chest == null) {
                 // Jalan-jalan di sekitar piramida, jangan terlalu jauh
@@ -165,11 +166,11 @@ final class Brain {
         return useful.isEmpty() ? null : useful.get(RANDOM.nextInt(useful.size()));
     }
 
-    /** Ambil paling banyak 2 perlengkapan yang lebih bagus; yang lama ditaruh kembali. */
+    /** Ambil 1 perlengkapan yang lebih bagus; yang lama ditaruh kembali. */
     private static void takeLoot(ServerLevel level, Bot bot) {
         if (bot.chest == null || !(level.getBlockEntity(bot.chest) instanceof Container chest)) return;
         int taken = 0;
-        for (int i = 0; i < chest.getContainerSize() && taken < 2; i++) {
+        for (int i = 0; i < chest.getContainerSize() && taken < 1; i++) {
             int slot = Gear.upgradeSlot(bot.mob, chest.getItem(i));
             if (slot < 0) continue;
             ItemStack old = bot.mob.getItemBySlot(Gear.SLOTS[slot]).copy();
