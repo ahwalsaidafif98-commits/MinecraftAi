@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "izumi",
+  "version": "${version}",
+  "name": "Izumi - AI Girlfriend",
+  "description": "Izumi, asisten AI bergaya anime dengan dynamic island dan suara imut: menuntun ke struktur, mencari item di chest, memberi item, menjawab soal Minecraft, dan bisa ngambek ala tsundere.",
+  "authors": ["You"],
+  "license": "MIT",
+  "icon": "assets/izumi/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["id.izumi.mod.IzumiMod"],
+    "client": ["id.izumi.mod.client.IzumiModClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

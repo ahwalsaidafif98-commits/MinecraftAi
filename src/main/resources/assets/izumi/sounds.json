@@ -1,0 +1,272 @@
+{
+ "ada": {
+  "sounds": [
+   "izumi:ada"
+  ],
+  "subtitle": "subtitles.izumi.ada"
+ },
+ "baka": {
+  "sounds": [
+   "izumi:baka"
+  ],
+  "subtitle": "subtitles.izumi.baka"
+ },
+ "buah": {
+  "sounds": [
+   "izumi:buah"
+  ],
+  "subtitle": "subtitles.izumi.buah"
+ },
+ "death": {
+  "sounds": [
+   "izumi:death"
+  ],
+  "subtitle": "subtitles.izumi.death"
+ },
+ "forgive": {
+  "sounds": [
+   "izumi:forgive"
+  ],
+  "subtitle": "subtitles.izumi.forgive"
+ },
+ "found": {
+  "sounds": [
+   "izumi:found"
+  ],
+  "subtitle": "subtitles.izumi.found"
+ },
+ "giggle": {
+  "sounds": [
+   "izumi:giggle"
+  ],
+  "subtitle": "subtitles.izumi.giggle"
+ },
+ "give": {
+  "sounds": [
+   "izumi:give"
+  ],
+  "subtitle": "subtitles.izumi.give"
+ },
+ "goodnight": {
+  "sounds": [
+   "izumi:goodnight"
+  ],
+  "subtitle": "subtitles.izumi.goodnight"
+ },
+ "greet": {
+  "sounds": [
+   "izumi:greet"
+  ],
+  "subtitle": "subtitles.izumi.greet"
+ },
+ "hurt": {
+  "sounds": [
+   "izumi:hurt"
+  ],
+  "subtitle": "subtitles.izumi.hurt"
+ },
+ "kanan": {
+  "sounds": [
+   "izumi:kanan"
+  ],
+  "subtitle": "subtitles.izumi.kanan"
+ },
+ "kiri": {
+  "sounds": [
+   "izumi:kiri"
+  ],
+  "subtitle": "subtitles.izumi.kiri"
+ },
+ "love": {
+  "sounds": [
+   "izumi:love"
+  ],
+  "subtitle": "subtitles.izumi.love"
+ },
+ "lurus": {
+  "sounds": [
+   "izumi:lurus"
+  ],
+  "subtitle": "subtitles.izumi.lurus"
+ },
+ "n_belas": {
+  "sounds": [
+   "izumi:n_belas"
+  ],
+  "subtitle": "subtitles.izumi.n_belas"
+ },
+ "n_delapan": {
+  "sounds": [
+   "izumi:n_delapan"
+  ],
+  "subtitle": "subtitles.izumi.n_delapan"
+ },
+ "n_dua": {
+  "sounds": [
+   "izumi:n_dua"
+  ],
+  "subtitle": "subtitles.izumi.n_dua"
+ },
+ "n_empat": {
+  "sounds": [
+   "izumi:n_empat"
+  ],
+  "subtitle": "subtitles.izumi.n_empat"
+ },
+ "n_enam": {
+  "sounds": [
+   "izumi:n_enam"
+  ],
+  "subtitle": "subtitles.izumi.n_enam"
+ },
+ "n_lima": {
+  "sounds": [
+   "izumi:n_lima"
+  ],
+  "subtitle": "subtitles.izumi.n_lima"
+ },
+ "n_nol": {
+  "sounds": [
+   "izumi:n_nol"
+  ],
+  "subtitle": "subtitles.izumi.n_nol"
+ },
+ "n_puluh": {
+  "sounds": [
+   "izumi:n_puluh"
+  ],
+  "subtitle": "subtitles.izumi.n_puluh"
+ },
+ "n_ratus": {
+  "sounds": [
+   "izumi:n_ratus"
+  ],
+  "subtitle": "subtitles.izumi.n_ratus"
+ },
+ "n_ribu": {
+  "sounds": [
+   "izumi:n_ribu"
+  ],
+  "subtitle": "subtitles.izumi.n_ribu"
+ },
+ "n_satu": {
+  "sounds": [
+   "izumi:n_satu"
+  ],
+  "subtitle": "subtitles.izumi.n_satu"
+ },
+ "n_sebelas": {
+  "sounds": [
+   "izumi:n_sebelas"
+  ],
+  "subtitle": "subtitles.izumi.n_sebelas"
+ },
+ "n_sembilan": {
+  "sounds": [
+   "izumi:n_sembilan"
+  ],
+  "subtitle": "subtitles.izumi.n_sembilan"
+ },
+ "n_sepuluh": {
+  "sounds": [
+   "izumi:n_sepuluh"
+  ],
+  "subtitle": "subtitles.izumi.n_sepuluh"
+ },
+ "n_seratus": {
+  "sounds": [
+   "izumi:n_seratus"
+  ],
+  "subtitle": "subtitles.izumi.n_seratus"
+ },
+ "n_seribu": {
+  "sounds": [
+   "izumi:n_seribu"
+  ],
+  "subtitle": "subtitles.izumi.n_seribu"
+ },
+ "n_tiga": {
+  "sounds": [
+   "izumi:n_tiga"
+  ],
+  "subtitle": "subtitles.izumi.n_tiga"
+ },
+ "n_tujuh": {
+  "sounds": [
+   "izumi:n_tujuh"
+  ],
+  "subtitle": "subtitles.izumi.n_tujuh"
+ },
+ "notfound": {
+  "sounds": [
+   "izumi:notfound"
+  ],
+  "subtitle": "subtitles.izumi.notfound"
+ },
+ "protect": {
+  "sounds": [
+   "izumi:protect"
+  ],
+  "subtitle": "subtitles.izumi.protect"
+ },
+ "putar": {
+  "sounds": [
+   "izumi:putar"
+  ],
+  "subtitle": "subtitles.izumi.putar"
+ },
+ "sampai": {
+  "sounds": [
+   "izumi:sampai"
+  ],
+  "subtitle": "subtitles.izumi.sampai"
+ },
+ "shy": {
+  "sounds": [
+   "izumi:shy"
+  ],
+  "subtitle": "subtitles.izumi.shy"
+ },
+ "sleepy": {
+  "sounds": [
+   "izumi:sleepy"
+  ],
+  "subtitle": "subtitles.izumi.sleepy"
+ },
+ "sulk": {
+  "sounds": [
+   "izumi:sulk"
+  ],
+  "subtitle": "subtitles.izumi.sulk"
+ },
+ "thanks": {
+  "sounds": [
+   "izumi:thanks"
+  ],
+  "subtitle": "subtitles.izumi.thanks"
+ },
+ "think": {
+  "sounds": [
+   "izumi:think"
+  ],
+  "subtitle": "subtitles.izumi.think"
+ },
+ "tsun": {
+  "sounds": [
+   "izumi:tsun"
+  ],
+  "subtitle": "subtitles.izumi.tsun"
+ },
+ "unknown": {
+  "sounds": [
+   "izumi:unknown"
+  ],
+  "subtitle": "subtitles.izumi.unknown"
+ },
+ "unya": {
+  "sounds": [
+   "izumi:unya"
+  ],
+  "subtitle": "subtitles.izumi.unya"
+ }
+}
