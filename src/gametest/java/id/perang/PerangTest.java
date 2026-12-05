@@ -5,57 +5,68 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.Container;
-import net.minecraft.world.InteractionHand;
 
 public class PerangTest {
-    /** Bangun map di area yang BELUM dimuat, lalu periksa bangunan, chest, dan bot. */
-    @GameTest(maxTicks = 1200)
+    /** Jalankan satu pertandingan: piramida, bot looting selama masa damai, masa bebas, perang akhir. */
+    @GameTest(maxTicks = 9000)
     public void pertandingan(GameTestHelper helper) {
         MinecraftServer server = helper.getLevel().getServer();
-        var level = server.overworld();
-
-        // Perbandingan: cara lama (/fill) di area yang belum dimuat
-        Cmd.verbose = true;
-        Cmd.run(server, "fill 9000 200 9000 9001 200 9001 minecraft:bricks");
-        Cmd.verbose = false;
-
-        Arena.build(server);
-        int chests = 0;
-        for (int[] house : Arena.HOUSES) {
-            for (int side : new int[] {-3, 3}) {
-                BlockPos pos = new BlockPos(Arena.X + house[0] + side, Arena.Y + 1, Arena.Z + house[1] + side);
-                if (level.getBlockEntity(pos) instanceof Container c && !c.isEmpty()) chests++;
-            }
-        }
-        System.out.println("HASIL chest berisi = " + chests);
-        check(chests == 24, "chest");
-
         var player = helper.makeMockServerPlayerInLevel();
-        Match.start(player, true);
-        helper.runAfterDelay(130, () -> {
-            System.out.println("HASIL bot hidup saat persiapan = " + Match.aliveBots());
-            check(Match.aliveBots() == 39, "bot");
-            System.out.println("HASIL nyawa bos = " + Match.bossHealth());
-            check(Match.bossHealth() == 80, "bos");
-            player.setYRot(0);
-            player.setItemInHand(InteractionHand.MAIN_HAND, Gun.grenade(1));
-            check(Guns.tryShoot(player, player.getItemInHand(InteractionHand.MAIN_HAND)), "granat");
-        });
-        helper.runAfterDelay(900, () -> {
-            System.out.println("HASIL bot hidup setelah bertempur = " + Match.aliveBots());
-            System.out.println("HASIL total nyawa bot = " + Match.totalHealth());
-            if (Match.aliveBots() >= 0) {
-                Match.testAirdrop();
-                int[] d = Match.drop();
-                BlockPos pos = new BlockPos(Arena.X + d[0], Arena.Y + 1, Arena.Z + d[1]);
-                check(level.getBlockEntity(pos) instanceof Container c && !c.isEmpty(), "peti bantuan");
-                System.out.println("HASIL peti bantuan berisi");
-            } else {
-                System.out.println("HASIL pertandingan sudah selesai sebelum tes peti");
+        player.getInventory().clearContent();
+        Match.start(player, false);
+
+        helper.runAfterDelay(100, () -> {
+            Match match = Match.current();
+            check(match != null && match.phase() == Match.Phase.PEACE, "masa damai");
+            int filled = 0;
+            for (BlockPos pos : match.chests()) {
+                if (match.level().getBlockEntity(pos) instanceof Container c && !c.isEmpty()) filled++;
             }
+            System.out.println("HASIL chest piramida berisi = " + filled + ", bot = " + match.bots().size());
+            check(filled == 165 && match.bots().size() == 40, "piramida/bot");
+            check(!Match.allowDamage(match.bots().get(0).mob, match.bots().get(1).mob), "damai harus aman");
+            Match.invite(player, match.bots().get(0).mob);
+            check(match.bots().get(0).ally, "ajak tim");
+        });
+        for (int t : new int[] {1300, 2500, 4900, 6000}) {
+            helper.runAfterDelay(t, () -> report("damai"));
+        }
+        helper.runAfterDelay(6300, () -> {
+            check(Match.current() != null && Match.current().phase() == Match.Phase.FREE, "masa bebas");
+        });
+        helper.runAfterDelay(7500, () -> {
+            report("bebas");
+            if (Match.current() != null) Match.skip(server);
+        });
+        helper.runAfterDelay(7700, () -> {
+            report("perang akhir");
+            Match match = Match.current();
+            check(match == null || match.phase() == Match.Phase.FINAL, "perang akhir");
+        });
+        helper.runAfterDelay(8500, () -> {
+            report("akhir tes");
             Match.stop(server);
             helper.succeed();
         });
+    }
+
+    private static void report(String when) {
+        Match match = Match.current();
+        if (match == null) {
+            System.out.println("HASIL " + when + ": pertandingan sudah selesai");
+            return;
+        }
+        int alive = 0, full = 0, pieces = 0;
+        for (Bot bot : match.bots()) {
+            if (!bot.mob.isAlive()) continue;
+            alive++;
+            if (Gear.fullDiamond(bot.mob)) full++;
+            for (int s = 0; s < Gear.SLOTS.length; s++) {
+                if (Gear.rank(s, bot.mob.getItemBySlot(Gear.SLOTS[s])) > 0) pieces++;
+            }
+        }
+        System.out.println("HASIL " + when + ": bot hidup = " + alive + ", full diamond = " + full
+            + ", total perlengkapan = " + pieces);
     }
 
     private static void check(boolean ok, String what) {

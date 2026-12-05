@@ -2,10 +2,12 @@ package id.perang;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.commands.Commands;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 
 public class PerangMod implements ModInitializer {
@@ -15,12 +17,17 @@ public class PerangMod implements ModInitializer {
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
             dispatcher.register(Commands.literal("perang")
-                .then(Commands.literal("solo").executes(context -> {
-                    Match.start(context.getSource().getPlayerOrException(), false);
-                    return 1;
-                }))
-                .then(Commands.literal("tim").executes(context -> {
-                    Match.start(context.getSource().getPlayerOrException(), true);
+                .then(Commands.literal("mulai")
+                    .executes(context -> {
+                        Match.start(context.getSource().getPlayerOrException(), false);
+                        return 1;
+                    })
+                    .then(Commands.literal("hapus").executes(context -> {
+                        Match.start(context.getSource().getPlayerOrException(), true);
+                        return 1;
+                    })))
+                .then(Commands.literal("lanjut").executes(context -> {
+                    Match.skip(context.getSource().getServer());
                     return 1;
                 }))
                 .then(Commands.literal("stop").executes(context -> {
@@ -28,17 +35,21 @@ public class PerangMod implements ModInitializer {
                     return 1;
                 }))));
 
-        ServerTickEvents.END_SERVER_TICK.register(server -> {
-            Guns.tick();
-            Match.tick(server);
-        });
+        ServerTickEvents.END_SERVER_TICK.register(Match::tick);
 
-        UseItemCallback.EVENT.register((player, level, hand) -> {
-            if (!level.isClientSide() && player instanceof ServerPlayer shooter && !shooter.isSpectator()
-                    && Guns.tryShoot(shooter, shooter.getItemInHand(hand))) {
+        // Klik kanan bot = ajak/keluarkan dari tim
+        UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
+            if (hand == InteractionHand.MAIN_HAND && entity instanceof BotEntity bot && !player.isSpectator()) {
+                if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
+                    Match.invite(serverPlayer, bot);
+                }
                 return InteractionResult.SUCCESS;
             }
             return InteractionResult.PASS;
         });
+
+        // Masa damai: peserta tidak bisa saling melukai
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
+            Match.allowDamage(entity, source.getEntity()));
     }
 }
