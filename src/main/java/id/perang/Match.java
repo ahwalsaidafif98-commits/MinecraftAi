@@ -306,7 +306,7 @@ final class Match {
 
     private static void killBots(MinecraftServer server) {
         Cmd.run(server, "kill @e[type=perang:bot]");
-        killBots(server);   // sisa bot zombie dari versi lama
+        Cmd.run(server, "kill @e[tag=perang_bot]");   // sisa bot zombie dari versi lama
     }
 
     /** Dipakai tes otomatis. */
