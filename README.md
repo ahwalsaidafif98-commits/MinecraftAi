@@ -4,7 +4,7 @@
 
 ## Build jadi .jar
 Cara A (komputer): pasang JDK 25 dan Gradle 9.8.2, lalu di folder ini jalankan `gradle build`.
-Hasil: `build/libs/mineai-3.7.0.jar` (jangan pakai yang berakhiran -sources).
+Hasil: `build/libs/mineai-3.8.0.jar` (jangan pakai yang berakhiran -sources).
 
 Cara B (tanpa pasang apa-apa): buat repository GitHub, upload SEMUA isi folder ini termasuk
 folder `.github`, buka tab Actions, tunggu selesai, unduh artifact `mineai-mod`.
@@ -12,7 +12,7 @@ folder `.github`, buka tab Actions, tunggu selesai, unduh artifact `mineai-mod`.
 Kalau build gagal, kirim pesan error lengkapnya.
 
 ## Pasang
-Folder `mods`: mineai-3.7.0.jar, Fabric API untuk 1.21.11, dan (untuk voice) Simple Voice Chat
+Folder `mods`: mineai-3.8.0.jar, Fabric API untuk 1.21.11, dan (untuk voice) Simple Voice Chat
 untuk Fabric 1.21.11. Perlu Fabric Loader. Di server, Jarvis dipasang di server;
 Simple Voice Chat di server dan di setiap pemain.
 
@@ -62,7 +62,7 @@ Menu General: karakter AI (Yuki/Jarvis), HUD koordinat, nama biome, dynamic isla
 ## Suara Yuki
 Tutup game, lalu isi "geminiKey" di config/jarvis.json dengan API key dari Google AI Studio.
 Teks balasan dikirim ke Google untuk dijadikan suara. Tanpa key: suara sistem.
-Ganti "suaraNama" (mis. Leda, Zephyr, Aoede) atau "gayaSuara" sesuai selera.
+Ganti "suaraNama" (bawaan Achernar, gaya lembut; lainnya mis. Leda, Aoede, Vindemiatrix) atau "gayaSuara" sesuai selera.
 
 ## Karakter
 Yuki (ceria) atau Jarvis (tenang). Kata panggil mengikuti pilihan: "yuki ..." atau "jarvis ...".

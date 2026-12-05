@@ -15,8 +15,10 @@ public class Config {
     /** API key Gemini untuk suara; kosong = pakai suara sistem */
     public String geminiKey = "";
     public String modelTts = "gemini-3.8-flash-lite-tts";
-    public String suaraNama = "Leda";
-    public String gayaSuara = "cute, cheerful, bright and playful young woman";
+    public String suaraNama = "Achernar";
+    public String gayaSuara = GAYA_LEMBUT;
+    private static final String GAYA_LEMBUT = "soft, sleepy, gentle and sweet anime-style young adult woman; "
+        + "slow and quiet, slightly high-pitched, breathy, warm, with a light Japanese accent";
     public String suaraJarvis = "Charon";
     public String gayaJarvis = "calm, polite, composed male assistant";
     public String apiKey = "";
@@ -48,6 +50,13 @@ public class Config {
             if (Files.exists(file)) {
                 Config c = gson.fromJson(Files.readString(file), Config.class);
                 if (c != null) {
+                    // suara bawaan lama diganti yang lembut; pilihan buatan sendiri dibiarkan
+                    if ("Leda".equals(c.suaraNama)
+                        && "cute, cheerful, bright and playful young woman".equals(c.gayaSuara)) {
+                        c.suaraNama = "Achernar";
+                        c.gayaSuara = GAYA_LEMBUT;
+                        c.save(file);
+                    }
                     // config lama belum punya pilihan karakter
                     if (c.karakter == null || c.karakter.isBlank()) {
                         c.pilihKarakter("yuki");
