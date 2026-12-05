@@ -1,7 +1,7 @@
 # Perang 20 - mod Fabric untuk Minecraft Java 26.2
 
-PENTING: kode ini BELUM pernah di-compile dengan Minecraft asli dan BELUM dites di game.
-Kalau build gagal, salin pesan errornya (baris yang ada "error:") dan kirim ke Claude.
+Versi 1.1.0. Sudah di-compile dan dites otomatis di server (map, chest, bot).
+Tampilan di layar (wujud bot dan posisi senjata) belum bisa dites otomatis.
 
 ## Cara membuat file .jar
 
@@ -13,7 +13,7 @@ Kalau build gagal, salin pesan errornya (baris yang ada "error:") dan kirim ke C
    pilih "Add file" > "Create new file", beri nama  .github/workflows/build.yml
    lalu tempel isi file build.yml dari zip, dan commit.
 4. Buka tab "Actions", tunggu sampai centang hijau, klik hasilnya,
-   unduh "mod-perang" di bagian Artifacts. Di dalamnya ada perang-1.0.0.jar.
+   unduh "mod-perang" di bagian Artifacts. Di dalamnya ada perang-1.1.0.jar.
 
 ### Cara B: di PC sendiri
 Install JDK 25 dan Gradle 9.5.1, buka terminal di folder perang-mod, jalankan:  gradle build
@@ -21,7 +21,7 @@ Hasilnya ada di build/libs/
 
 ## Cara pasang
 1. Install Fabric Loader (0.19.3 atau lebih baru) untuk Minecraft 26.2.
-2. Masukkan Fabric API (versi 26.2) dan perang-1.0.0.jar ke folder mods.
+2. Masukkan Fabric API (versi 26.2) dan perang-1.1.0.jar ke folder mods.
 
 ## Cara main
 Pakai WORLD BARU khusus (mod mengubah difficulty, waktu, cuaca, world border,
@@ -41,11 +41,17 @@ gamerule spawn_mobs, dan tim scoreboard).
 - Dibuat untuk main sendiri; di server ramai, semua orang bisa memakai perintahnya.
 
 ## Senjata
-| Senjata | Damage      | Jeda    | Jarak |
-|---------|-------------|---------|-------|
-| Pistol  | 5           | 0,6 dtk | 32    |
-| Rifle   | 6           | 0,5 dtk | 48    |
-| Shotgun | 2,5 x 8     | 1,2 dtk | 16    |
-| Sniper  | 18          | 2 dtk   | 96    |
+| Senjata     | Damage    | Jeda     | Jarak |
+|-------------|-----------|----------|-------|
+| Pistol      | 5         | 0,6 dtk  | 32    |
+| Revolver    | 9         | 1 dtk    | 40    |
+| SMG         | 3         | 0,2 dtk  | 28    |
+| Rifle       | 6         | 0,4 dtk  | 48    |
+| AK-47       | 7         | 0,4 dtk  | 44    |
+| Machine Gun | 4         | 0,2 dtk  | 40    |
+| Shotgun     | 2,5 x 8   | 1,2 dtk  | 16    |
+| Sniper      | 18        | 2 dtk    | 96    |
+| Bazooka     | 16 (area) | 3 dtk    | 64    |
 
+Tahan klik kanan untuk menembak beruntun. Semua senjata memakai item "Peluru".
 Angka senjata bisa diubah di Gun.java.
