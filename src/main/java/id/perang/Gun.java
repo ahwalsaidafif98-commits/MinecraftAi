@@ -57,6 +57,14 @@ enum Gun {
         return stack;
     }
 
+    static ItemStack grenade(int count) {
+        return named("Granat", "granat", count);
+    }
+
+    static ItemStack medkit(int count) {
+        return named("Medkit", "medkit", count);
+    }
+
     static ItemStack ammo(int count) {
         return named("Peluru", "peluru", count);
     }

@@ -1,6 +1,6 @@
 # Perang 20 - mod Fabric untuk Minecraft Java 26.2
 
-Versi 1.1.0. Sudah di-compile dan dites otomatis di server (map, chest, bot).
+Versi 1.2.0. Sudah di-compile dan dites otomatis di server (map, chest, bot).
 Tampilan di layar (wujud bot dan posisi senjata) belum bisa dites otomatis.
 
 ## Cara membuat file .jar
@@ -13,7 +13,7 @@ Tampilan di layar (wujud bot dan posisi senjata) belum bisa dites otomatis.
    pilih "Add file" > "Create new file", beri nama  .github/workflows/build.yml
    lalu tempel isi file build.yml dari zip, dan commit.
 4. Buka tab "Actions", tunggu sampai centang hijau, klik hasilnya,
-   unduh "mod-perang" di bagian Artifacts. Di dalamnya ada perang-1.1.0.jar.
+   unduh "mod-perang" di bagian Artifacts. Di dalamnya ada perang-1.2.0.jar.
 
 ### Cara B: di PC sendiri
 Install JDK 25 dan Gradle 9.5.1, buka terminal di folder perang-mod, jalankan:  gradle build
@@ -21,7 +21,7 @@ Hasilnya ada di build/libs/
 
 ## Cara pasang
 1. Install Fabric Loader (0.19.3 atau lebih baru) untuk Minecraft 26.2.
-2. Masukkan Fabric API (versi 26.2) dan perang-1.1.0.jar ke folder mods.
+2. Masukkan Fabric API (versi 26.2) dan perang-1.2.0.jar ke folder mods.
 
 ## Cara main
 Pakai WORLD BARU khusus (mod mengubah difficulty, waktu, cuaca, world border,
@@ -55,3 +55,12 @@ gamerule spawn_mobs, dan tim scoreboard).
 
 Tahan klik kanan untuk menembak beruntun. Semua senjata memakai item "Peluru".
 Angka senjata bisa diubah di Gun.java.
+
+## Fitur versi 1.2.0
+- Map satu kota menyatu: 12 rumah mengelilingi alun-alun, 4 menara pengintai.
+- Granat (klik kanan, meledak 1,5 detik kemudian) dan Medkit (pulih 6 hati).
+- Peti bantuan jatuh di alun-alun setiap 45 detik (ikuti cahaya).
+- Bos JUGGERNAUT: nyawa 4x lipat, badan lebih besar, hadiah kalau kamu tumbangkan.
+- Hadiah kill: 3 = granat + medkit, 6 = sniper, 10 = kecepatan dan ketahanan.
+- Headshot memberi damage 1,5x.
+- Suara tembakan berbeda tiap senjata (suara buatan komputer, bukan rekaman asli).

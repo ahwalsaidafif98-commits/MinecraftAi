@@ -1,0 +1,167 @@
+{
+ "gun.pistol": {
+  "sounds": [
+   {
+    "name": "perang:gun/pistol1",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "perang:gun/pistol2",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "perang:gun/pistol3",
+    "attenuation_distance": 64
+   }
+  ]
+ },
+ "gun.revolver": {
+  "sounds": [
+   {
+    "name": "perang:gun/revolver1",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "perang:gun/revolver2",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "perang:gun/revolver3",
+    "attenuation_distance": 64
+   }
+  ]
+ },
+ "gun.smg": {
+  "sounds": [
+   {
+    "name": "perang:gun/smg1",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "perang:gun/smg2",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "perang:gun/smg3",
+    "attenuation_distance": 64
+   }
+  ]
+ },
+ "gun.rifle": {
+  "sounds": [
+   {
+    "name": "perang:gun/rifle1",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "perang:gun/rifle2",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "perang:gun/rifle3",
+    "attenuation_distance": 64
+   }
+  ]
+ },
+ "gun.ak47": {
+  "sounds": [
+   {
+    "name": "perang:gun/ak471",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "perang:gun/ak472",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "perang:gun/ak473",
+    "attenuation_distance": 64
+   }
+  ]
+ },
+ "gun.lmg": {
+  "sounds": [
+   {
+    "name": "perang:gun/lmg1",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "perang:gun/lmg2",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "perang:gun/lmg3",
+    "attenuation_distance": 64
+   }
+  ]
+ },
+ "gun.shotgun": {
+  "sounds": [
+   {
+    "name": "perang:gun/shotgun1",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "perang:gun/shotgun2",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "perang:gun/shotgun3",
+    "attenuation_distance": 64
+   }
+  ]
+ },
+ "gun.sniper": {
+  "sounds": [
+   {
+    "name": "perang:gun/sniper1",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "perang:gun/sniper2",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "perang:gun/sniper3",
+    "attenuation_distance": 64
+   }
+  ]
+ },
+ "gun.bazooka": {
+  "sounds": [
+   {
+    "name": "perang:gun/bazooka1",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "perang:gun/bazooka2",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "perang:gun/bazooka3",
+    "attenuation_distance": 64
+   }
+  ]
+ },
+ "gun.explosion": {
+  "sounds": [
+   {
+    "name": "perang:gun/explosion1",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "perang:gun/explosion2",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "perang:gun/explosion3",
+    "attenuation_distance": 64
+   }
+  ]
+ },
+ "gun.empty": {
+  "sounds": [
+   "perang:gun/empty"
+  ]
+ }
+}

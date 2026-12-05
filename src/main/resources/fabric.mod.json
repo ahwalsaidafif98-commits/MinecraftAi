@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "perang",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "name": "Perang 20",
   "description": "Senjata api, 19 bot, dan map pertempuran. Ketik /perang solo atau /perang tim.",
   "environment": "*",

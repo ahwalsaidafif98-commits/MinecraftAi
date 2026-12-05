@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.Container;
+import net.minecraft.world.InteractionHand;
 
 public class PerangTest {
     /** Bangun map di area yang BELUM dimuat, lalu periksa bangunan, chest, dan bot. */
@@ -19,28 +20,38 @@ public class PerangTest {
         Cmd.verbose = false;
 
         Arena.build(server);
-        check(level.getBlockState(new BlockPos(Arena.X - 36, Arena.Y + 1, Arena.Z - 32)).toString().contains("bricks"), "bangunan");
         int chests = 0;
-        for (int gx = -1; gx <= 1; gx++) {
-            for (int gz = -1; gz <= 1; gz++) {
-                int x = Arena.X + gx * 32 + (gx == 0 ? 10 : 0);
-                int z = Arena.Z + gz * 32 + (gz == 0 ? 10 : 0);
-                for (int side : new int[] {-3, 3}) {
-                    if (level.getBlockEntity(new BlockPos(x + side, Arena.Y + 1, z + side)) instanceof Container c && !c.isEmpty()) chests++;
-                }
+        for (int[] house : Arena.HOUSES) {
+            for (int side : new int[] {-3, 3}) {
+                BlockPos pos = new BlockPos(Arena.X + house[0] + side, Arena.Y + 1, Arena.Z + house[1] + side);
+                if (level.getBlockEntity(pos) instanceof Container c && !c.isEmpty()) chests++;
             }
         }
         System.out.println("HASIL chest berisi = " + chests);
-        check(chests == 18, "chest");
+        check(chests == 24, "chest");
 
         var player = helper.makeMockServerPlayerInLevel();
         Match.start(player, true);
         helper.runAfterDelay(130, () -> {
             System.out.println("HASIL bot hidup saat persiapan = " + Match.aliveBots());
             check(Match.aliveBots() == 19, "bot");
+            System.out.println("HASIL nyawa bos = " + Match.bossHealth());
+            check(Match.bossHealth() == 80, "bos");
+            player.setYRot(0);
+            player.setItemInHand(InteractionHand.MAIN_HAND, Gun.grenade(1));
+            check(Guns.tryShoot(player, player.getItemInHand(InteractionHand.MAIN_HAND)), "granat");
         });
         helper.runAfterDelay(500, () -> {
             System.out.println("HASIL bot hidup setelah bertempur = " + Match.aliveBots());
+            if (Match.aliveBots() >= 0) {
+                Match.testAirdrop();
+                int[] d = Match.drop();
+                BlockPos pos = new BlockPos(Arena.X + d[0], Arena.Y + 1, Arena.Z + d[1]);
+                check(level.getBlockEntity(pos) instanceof Container c && !c.isEmpty(), "peti bantuan");
+                System.out.println("HASIL peti bantuan berisi");
+            } else {
+                System.out.println("HASIL pertandingan sudah selesai sebelum tes peti");
+            }
             Match.stop(server);
             helper.succeed();
         });

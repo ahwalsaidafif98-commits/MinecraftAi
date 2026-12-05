@@ -12,6 +12,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 /** Satu pertandingan: 1 pemain + 19 bot. Mode tim = 5 tim berisi 4. */
@@ -31,13 +33,16 @@ final class Match {
     private final Vec3 home;   // posisi pemain sebelum bertanding
     private final List<Bot> bots = new ArrayList<>();
     private int age;
-    private int lastAlive = -1;
+    private int kills;
+    private int streak;
 
     private static final class Bot {
         final BotEntity mob;
         final int team;
         final Gun gun;
         int cooldown;
+        boolean hitByPlayer;   // pukulan terakhir dari pemain
+        boolean counted;       // kematiannya sudah dihitung
 
         Bot(BotEntity mob, int team, Gun gun) {
             this.mob = mob;
@@ -114,6 +119,13 @@ final class Match {
         return false;
     }
 
+    static void hitBy(LivingEntity entity, boolean byPlayer) {
+        if (current == null) return;
+        for (Bot bot : current.bots) {
+            if (bot.mob == entity) bot.hitByPlayer = byPlayer;
+        }
+    }
+
     private void update() {
         age++;
         ServerPlayer player = server.getPlayerList().getPlayer(playerId);
@@ -136,6 +148,10 @@ final class Match {
                 return;
             }
             title("Siap-siap! 10 detik");
+            Cmd.run(server, "bossbar add perang:musuh \"Musuh\"");
+            Cmd.run(server, "bossbar set perang:musuh color red");
+            Cmd.run(server, "bossbar set perang:musuh max " + (teamMode ? BOTS - 3 : BOTS));
+            Cmd.run(server, "bossbar set perang:musuh players " + playerName);
             return;
         }
 
@@ -146,23 +162,25 @@ final class Match {
             return;
         }
 
-        int alive = 0;
         int enemies = 0;
         for (Bot bot : bots) {
-            if (!bot.mob.isAlive()) continue;
-            alive++;
+            if (!bot.mob.isAlive()) {
+                if (!bot.counted) died(bot, player);
+                continue;
+            }
             if (!teamMode || bot.team != 0) enemies++;
         }
         if (enemies == 0) {
             title("KAMU MENANG!");
+            Cmd.run(server, "tellraw " + playerName + " \"Kamu menang dengan " + kills + " kill!\"");
             cleanup(server);
             returnHome();
             current = null;
             return;
         }
-        if (alive != lastAlive || age % 40 == 0) {
-            lastAlive = alive;
-            Cmd.run(server, "title " + playerName + " actionbar \"Musuh tersisa: " + enemies + "\"");
+        if (age % 10 == 0) {
+            Cmd.run(server, "bossbar set perang:musuh value " + enemies);
+            Cmd.run(server, "bossbar set perang:musuh name \"Musuh tersisa: " + enemies + "  |  Kill kamu: " + kills + "\"");
         }
 
         if (age < PEACE_TICKS) return;
@@ -172,11 +190,64 @@ final class Match {
             // Zona mengecil dalam 5 menit
             Cmd.run(server, "worldborder set 30 300s");
         }
+        // Peti bantuan jatuh setiap 45 detik
+        if ((age - PEACE_TICKS) % 900 == 600) airdrop();
+        if (dropX != null && age % 10 == 0) beacon();
         for (int i = 0; i < bots.size(); i++) {
             Bot bot = bots.get(i);
             if (bot.cooldown > 0) bot.cooldown--;
             if (bot.mob.isAlive() && (age + i) % 5 == 0) think(bot, player);
         }
+    }
+
+    private Integer dropX;
+    private int dropZ;
+    private int dropAge;
+
+    private void airdrop() {
+        // Selalu di alun-alun, supaya semua orang berebut ke tengah
+        dropX = RANDOM.nextInt(11) - 5;
+        dropZ = RANDOM.nextInt(11) - 5;
+        dropAge = age;
+        Arena.airdrop(server, dropX, dropZ);
+        title("PETI BANTUAN!");
+        Cmd.run(server, "tellraw " + playerName + " \"Peti bantuan jatuh di alun-alun (ikuti cahaya)\"");
+        Guns.sound(server.overworld(), new Vec3(Arena.X, Arena.Y + 2, Arena.Z), "minecraft:ui.toast.challenge_complete", 1.0f);
+    }
+
+    private void beacon() {
+        for (int h = 2; h < 20; h += 2) {
+            Cmd.run(server, "particle minecraft:end_rod " + (Arena.X + dropX + 0.5) + " " + (Arena.Y + h) + " "
+                + (Arena.Z + dropZ + 0.5) + " 0 0 0 0 1 force");
+        }
+        if (age - dropAge > 300) dropX = null;
+    }
+
+    private void died(Bot bot, ServerPlayer player) {
+        bot.counted = true;
+        String name = bot.mob.getName().getString();
+        if (!bot.hitByPlayer) {
+            Cmd.run(server, "tellraw " + playerName + " {text:\"" + name + " tumbang\",color:\"gray\"}");
+            return;
+        }
+        kills++;
+        streak++;
+        Cmd.run(server, "tellraw " + playerName + " {text:\"Kamu menumbangkan " + name + "\",color:\"gold\"}");
+        if (name.equals("JUGGERNAUT")) {
+            reward(player, "BOS TUMBANG!", Gun.BAZOOKA.stack(), Gun.ammo(32), Gun.medkit(2));
+        }
+        if (streak == 3) reward(player, "3 KILL: granat + medkit", Gun.grenade(3), Gun.medkit(1));
+        if (streak == 6) reward(player, "6 KILL: sniper", Gun.SNIPER.stack(), Gun.ammo(32));
+        if (streak == 10) {
+            reward(player, "10 KILL: kekuatan super");
+            Cmd.run(server, "effect give " + playerName + " minecraft:speed 60 1");
+            Cmd.run(server, "effect give " + playerName + " minecraft:resistance 60 1");
+        }
+    }
+
+    private void reward(ServerPlayer player, String text, ItemStack... items) {
+        for (ItemStack item : items) player.getInventory().add(item);
+        title(text);
     }
 
     private void spawn(ServerPlayer player) {
@@ -201,6 +272,8 @@ final class Match {
         Cmd.run(server, "effect give " + playerName + " minecraft:instant_health 1 4");
         player.getInventory().add(Gun.PISTOL.stack());
         player.getInventory().add(Gun.ammo(64));
+        player.getInventory().add(Gun.grenade(2));
+        player.getInventory().add(Gun.medkit(1));
         Cmd.run(server, "give " + playerName + " minecraft:bread 4");
 
         for (int n = 1; n <= BOTS; n++) {
@@ -215,7 +288,14 @@ final class Match {
             ServerLevel level = server.overworld();
             BotEntity mob = new BotEntity(ModEntities.BOT, level);
             mob.setPos(x + 0.5, Arena.Y + 1, z + 0.5);
-            mob.setCustomName(Component.literal("Bot " + n));
+            boolean boss = n == BOTS;
+            if (boss) gun = Gun.LMG;
+            mob.setCustomName(Component.literal(boss ? "JUGGERNAUT" : "Bot " + n));
+            if (boss) {
+                mob.getAttribute(Attributes.MAX_HEALTH).setBaseValue(80);
+                mob.getAttribute(Attributes.SCALE).setBaseValue(1.4);
+                mob.setHealth(80);
+            }
             mob.setCustomNameVisible(true);
             mob.setPersistenceRequired();
             mob.setNoAi(true);
@@ -273,13 +353,14 @@ final class Match {
         BotEntity mob = bot.mob;
         Vec3 from = mob.getEyePosition();
         Vec3 step = target.getEyePosition().subtract(from);
-        Guns.sound(level, mob.position(), "minecraft:entity.firework_rocket.blast", 1.4f);
+        Guns.sound(level, mob.position(), "perang:gun." + bot.gun.id, 0.96f + RANDOM.nextFloat() * 0.08f);
         for (int i = 1; i <= 6; i++) {
             Guns.particle(level, from.add(step.scale(i / 7.0)));
         }
         // Makin jauh, makin sering meleset
         if (RANDOM.nextDouble() < 0.65 - distance * 0.015) {
             target.invulnerableTime = 0;
+            hitBy(target, false);
             target.hurtServer(level, level.damageSources().mobAttack(mob), bot.gun.botDamage);
         }
     }
@@ -291,6 +372,8 @@ final class Match {
     private static void cleanup(MinecraftServer server) {
         killBots(server);
         killItems(server);
+        Guns.clear();
+        Cmd.run(server, "bossbar remove perang:musuh");
         for (int t = 0; t < 5; t++) Cmd.run(server, "team remove perang" + t);
         Cmd.run(server, "worldborder center 0 0");
         Cmd.run(server, "worldborder set 59999968");
@@ -307,6 +390,22 @@ final class Match {
     private static void killBots(MinecraftServer server) {
         Cmd.run(server, "kill @e[type=perang:bot]");
         Cmd.run(server, "kill @e[tag=perang_bot]");   // sisa bot zombie dari versi lama
+    }
+
+    /** Dipakai tes otomatis. */
+    static void testAirdrop() {
+        current.airdrop();
+    }
+
+    static float bossHealth() {
+        for (Bot bot : current.bots) {
+            if (bot.mob.getName().getString().equals("JUGGERNAUT")) return bot.mob.getHealth();
+        }
+        return -1;
+    }
+
+    static int[] drop() {
+        return new int[] {current.dropX, current.dropZ};
     }
 
     /** Dipakai tes otomatis. */
