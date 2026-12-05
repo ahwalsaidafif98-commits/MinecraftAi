@@ -37,9 +37,16 @@ jobs:
             !build/libs/*-sources.jar
             !build/libs/*-dev.jar
 
-      - name: Publish release (tag v*)
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Publish release with jar
+        if: github.event_name == 'push'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('build-{0}', github.run_number) }}
+          target_commitish: ${{ github.sha }}
+          name: Izumi AI Girlfriend ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('build {0}', github.run_number) }}
+          body: "Mod Fabric untuk Minecraft 1.21.11. Butuh Fabric Loader 0.18.1+ dan Fabric API. Taruh jar (bukan -sources) di folder mods."
+          make_latest: true
           files: |
             build/libs/*.jar
+            !build/libs/*-sources.jar
+            !build/libs/*-dev.jar
