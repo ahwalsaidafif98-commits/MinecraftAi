@@ -51,7 +51,7 @@ final class Arena {
         }
 
         // Menara pengintai dengan tangga
-        for (int[] tower : new int[][] {{-40, -40}, {40, -40}, {-40, 40}, {40, 40}}) {
+        for (int[] tower : new int[][] {{-35, -35}, {35, -35}, {-35, 35}, {35, 35}}) {
             tower(server, tower[0], tower[1]);
         }
 

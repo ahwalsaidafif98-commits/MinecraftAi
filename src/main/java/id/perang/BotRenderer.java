@@ -1,5 +1,7 @@
 package id.perang;
 
+import java.util.Locale;
+
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -8,12 +10,10 @@ import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.HumanoidArm;
 
-/** Menggambar bot dengan model dan skin player bawaan Minecraft. */
+/** Menggambar bot dengan model player dan skin masing-masing. */
 public class BotRenderer extends HumanoidMobRenderer<BotEntity, BotRenderer.State, HumanoidModel<BotRenderer.State>> {
-    private static final String[] SKINS = {"steve", "ari", "efe", "kai", "makena", "noor", "sunny", "zuri", "alex"};
-
     public static class State extends HumanoidRenderState {
-        int skin;
+        String skin = "budi";
     }
 
     public BotRenderer(EntityRendererProvider.Context context) {
@@ -28,7 +28,9 @@ public class BotRenderer extends HumanoidMobRenderer<BotEntity, BotRenderer.Stat
     @Override
     public void extractRenderState(BotEntity bot, State state, float partialTick) {
         super.extractRenderState(bot, state, partialTick);
-        state.skin = Math.floorMod(bot.getUUID().hashCode(), SKINS.length);
+        // Nama bot dikirim server ke client, jadi skin bisa dipilih dari nama
+        String name = bot.getName().getString();
+        state.skin = BotNames.ALL.contains(name) ? name.toLowerCase(Locale.ROOT) : "budi";
     }
 
     @Override
@@ -39,6 +41,6 @@ public class BotRenderer extends HumanoidMobRenderer<BotEntity, BotRenderer.Stat
 
     @Override
     public Identifier getTextureLocation(State state) {
-        return Identifier.withDefaultNamespace("textures/entity/player/wide/" + SKINS[state.skin] + ".png");
+        return Identifier.fromNamespaceAndPath("perang", "textures/entity/bot/" + state.skin + ".png");
     }
 }

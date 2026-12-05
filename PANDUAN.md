@@ -1,4 +1,4 @@
-# Perang 20 - mod Fabric untuk Minecraft Java 26.2
+# Perang 40 - mod Fabric untuk Minecraft Java 26.2
 
 Versi 1.2.0. Sudah di-compile dan dites otomatis di server (map, chest, bot).
 Tampilan di layar (wujud bot dan posisi senjata) belum bisa dites otomatis.
@@ -27,8 +27,8 @@ Hasilnya ada di build/libs/
 Pakai WORLD BARU khusus (mod mengubah difficulty, waktu, cuaca, world border,
 gamerule spawn_mobs, dan tim scoreboard).
 
-    /perang solo   -> kamu sendiri melawan 19 bot (bot juga saling menyerang)
-    /perang tim    -> kamu + 3 bot melawan 4 tim berisi 4 bot
+    /perang solo   -> kamu sendiri melawan 39 bot (bot juga saling menyerang)
+    /perang tim    -> kamu + 3 bot melawan 9 tim berisi 4 bot
     /perang stop   -> berhenti dan kembali ke tempat semula
 
 - Map dibangun otomatis di langit (x=3000, y=200, z=3000). Tunggu sekitar 5 detik.
@@ -64,3 +64,4 @@ Angka senjata bisa diubah di Gun.java.
 - Hadiah kill: 3 = granat + medkit, 6 = sniper, 10 = kecepatan dan ketahanan.
 - Headshot memberi damage 1,5x.
 - Suara tembakan berbeda tiap senjata (suara buatan komputer, bukan rekaman asli).
+- 39 bot dengan nama dan skin sendiri-sendiri (mode tim: 10 tim berisi 4).

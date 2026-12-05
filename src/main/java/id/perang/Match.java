@@ -16,13 +16,14 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
-/** Satu pertandingan: 1 pemain + 19 bot. Mode tim = 5 tim berisi 4. */
+/** Satu pertandingan: 1 pemain + 39 bot. Mode tim = 10 tim berisi 4. */
 final class Match {
-    private static final int BOTS = 19;
+    private static final int BOTS = 39;
     private static final int BUILD_TICKS = 40;   // bangun map
     private static final int SPAWN_TICKS = 100;  // munculkan bot setelah chunk aktif
     private static final int PEACE_TICKS = 300;  // 10 detik masa persiapan
     private static final Random RANDOM = new Random();
+    private static final int TEAMS = 10;
 
     private static Match current;
 
@@ -253,11 +254,12 @@ final class Match {
     private void spawn(ServerPlayer player) {
         killBots(server);
         killItems(server);
-        for (int t = 0; t < 5; t++) Cmd.run(server, "team remove perang" + t);
+        for (int t = 0; t < TEAMS; t++) Cmd.run(server, "team remove perang" + t);
 
         if (teamMode) {
-            String[] colors = {"green", "red", "blue", "yellow", "light_purple"};
-            for (int t = 0; t < 5; t++) {
+            String[] colors = {"green", "red", "blue", "yellow", "light_purple",
+                "aqua", "gold", "dark_red", "dark_blue", "white"};
+            for (int t = 0; t < TEAMS; t++) {
                 Cmd.run(server, "team add perang" + t);
                 Cmd.run(server, "team modify perang" + t + " color " + colors[t]);
                 Cmd.run(server, "team modify perang" + t + " friendlyFire false");
@@ -267,7 +269,7 @@ final class Match {
 
         Cmd.run(server, "worldborder center " + Arena.X + " " + Arena.Z);
         Cmd.run(server, "worldborder set " + (Arena.HALF * 2 + 2));
-        Cmd.run(server, "tp " + playerName + " " + (Arena.X - 54) + " " + (Arena.Y + 1) + " " + Arena.Z);
+        Cmd.run(server, "tp " + playerName + " " + (Arena.X - 56) + " " + (Arena.Y + 1) + " " + Arena.Z);
         Cmd.run(server, "gamemode survival " + playerName);
         Cmd.run(server, "effect give " + playerName + " minecraft:instant_health 1 4");
         player.getInventory().add(Gun.PISTOL.stack());
@@ -277,12 +279,12 @@ final class Match {
         Cmd.run(server, "give " + playerName + " minecraft:bread 4");
 
         for (int n = 1; n <= BOTS; n++) {
-            // Peserta 0 = pemain, peserta 1..19 = bot. Tiap 4 peserta = 1 tim.
+            // Peserta 0 = pemain, peserta 1..39 = bot. Tiap 4 peserta = 1 tim.
             int team = n / 4;
             // Posisi melingkar; pemain ada di sudut 180 derajat, tim berdiri berdekatan
-            double angle = Math.PI + (teamMode ? team * (2 * Math.PI / 5) + (n % 4) * 0.12 : n * (2 * Math.PI / 20));
-            int x = Arena.X + (int) Math.round(Math.cos(angle) * 54);
-            int z = Arena.Z + (int) Math.round(Math.sin(angle) * 54);
+            double angle = Math.PI + (teamMode ? team * (2 * Math.PI / TEAMS) + (n % 4) * 0.12 : n * (2 * Math.PI / (BOTS + 1)));
+            int x = Arena.X + (int) Math.round(Math.cos(angle) * 56);
+            int z = Arena.Z + (int) Math.round(Math.sin(angle) * 56);
             // Bot memakai semua jenis senjata kecuali bazooka
             Gun gun = Gun.values()[n % (Gun.values().length - 1)];
             ServerLevel level = server.overworld();
@@ -290,7 +292,7 @@ final class Match {
             mob.setPos(x + 0.5, Arena.Y + 1, z + 0.5);
             boolean boss = n == BOTS;
             if (boss) gun = Gun.LMG;
-            mob.setCustomName(Component.literal(boss ? "JUGGERNAUT" : "Bot " + n));
+            mob.setCustomName(Component.literal(BotNames.ALL.get(n - 1)));
             if (boss) {
                 mob.getAttribute(Attributes.MAX_HEALTH).setBaseValue(80);
                 mob.getAttribute(Attributes.SCALE).setBaseValue(1.4);
@@ -374,7 +376,7 @@ final class Match {
         killItems(server);
         Guns.clear();
         Cmd.run(server, "bossbar remove perang:musuh");
-        for (int t = 0; t < 5; t++) Cmd.run(server, "team remove perang" + t);
+        for (int t = 0; t < TEAMS; t++) Cmd.run(server, "team remove perang" + t);
         Cmd.run(server, "worldborder center 0 0");
         Cmd.run(server, "worldborder set 59999968");
         Cmd.run(server, "gamerule spawn_mobs true");
@@ -393,6 +395,13 @@ final class Match {
     }
 
     /** Dipakai tes otomatis. */
+    static float totalHealth() {
+        if (current == null) return -1;
+        float total = 0;
+        for (Bot bot : current.bots) total += bot.mob.isAlive() ? bot.mob.getHealth() : 0;
+        return total;
+    }
+
     static void testAirdrop() {
         current.airdrop();
     }

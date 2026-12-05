@@ -9,7 +9,7 @@ import net.minecraft.world.InteractionHand;
 
 public class PerangTest {
     /** Bangun map di area yang BELUM dimuat, lalu periksa bangunan, chest, dan bot. */
-    @GameTest(maxTicks = 600)
+    @GameTest(maxTicks = 1200)
     public void pertandingan(GameTestHelper helper) {
         MinecraftServer server = helper.getLevel().getServer();
         var level = server.overworld();
@@ -34,15 +34,16 @@ public class PerangTest {
         Match.start(player, true);
         helper.runAfterDelay(130, () -> {
             System.out.println("HASIL bot hidup saat persiapan = " + Match.aliveBots());
-            check(Match.aliveBots() == 19, "bot");
+            check(Match.aliveBots() == 39, "bot");
             System.out.println("HASIL nyawa bos = " + Match.bossHealth());
             check(Match.bossHealth() == 80, "bos");
             player.setYRot(0);
             player.setItemInHand(InteractionHand.MAIN_HAND, Gun.grenade(1));
             check(Guns.tryShoot(player, player.getItemInHand(InteractionHand.MAIN_HAND)), "granat");
         });
-        helper.runAfterDelay(500, () -> {
+        helper.runAfterDelay(900, () -> {
             System.out.println("HASIL bot hidup setelah bertempur = " + Match.aliveBots());
+            System.out.println("HASIL total nyawa bot = " + Match.totalHealth());
             if (Match.aliveBots() >= 0) {
                 Match.testAirdrop();
                 int[] d = Match.drop();

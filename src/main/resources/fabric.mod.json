@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "perang",
   "version": "1.2.0",
-  "name": "Perang 20",
-  "description": "Senjata api, 19 bot, dan map pertempuran. Ketik /perang solo atau /perang tim.",
+  "name": "Perang 40",
+  "description": "Senjata api, 39 bot, dan map pertempuran. Ketik /perang solo atau /perang tim.",
   "environment": "*",
   "entrypoints": { "main": ["id.perang.PerangMod"], "client": ["id.perang.PerangClient"] },
   "depends": {
