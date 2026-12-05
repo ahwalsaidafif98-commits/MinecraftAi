@@ -221,8 +221,8 @@ final class Match {
             mob.setCustomName(Component.literal(BotNames.ALL.get(n)));
             mob.setCustomNameVisible(true);
             mob.setPersistenceRequired();
-            // 1 dari 4 bot suka menyerang duluan saat masa bebas
-            if (level.addFreshEntity(mob)) bots.add(new Bot(mob, n % 4 == 3));
+            // 1 dari 10 bot suka menyerang duluan saat masa bebas
+            if (level.addFreshEntity(mob)) bots.add(new Bot(mob, n % 10 == 9));
         }
         Cmd.run(server, "team remove perang_tim");
         Cmd.run(server, "team add perang_tim");

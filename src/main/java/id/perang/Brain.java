@@ -35,8 +35,19 @@ final class Brain {
         if (match.phase() == Match.Phase.FINAL) {
             if (bot.enemy == null || RANDOM.nextInt(8) == 0) bot.enemy = nearestEnemy(match, bot, player, 200);
         } else if (match.phase() == Match.Phase.FREE && bot.enemy == null && bot.aggressive && !bot.ally
-                && RANDOM.nextInt(10) == 0) {
+                && mob.getHealth() > 14 && RANDOM.nextInt(240) == 0) {
             bot.enemy = nearestEnemy(match, bot, player, 8);
+        }
+
+        // Di masa bebas, bot yang sekarat memilih kabur
+        if (match.phase() == Match.Phase.FREE && bot.enemy != null && !bot.ally && mob.getHealth() < 10) {
+            double dx = mob.getX() - bot.enemy.getX();
+            double dz = mob.getZ() - bot.enemy.getZ();
+            double length = Math.max(1, Math.sqrt(dx * dx + dz * dz));
+            closeChest(level, bot);
+            mob.getNavigation().moveTo(mob.getX() + dx / length * 12, mob.getY(), mob.getZ() + dz / length * 12, 1.25);
+            if (mob.distanceToSqr(bot.enemy) > 10 * 10) bot.enemy = null;
+            return;
         }
 
         if (bot.enemy != null && match.fighting()) {

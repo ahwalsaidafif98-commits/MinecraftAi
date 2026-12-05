@@ -14,7 +14,7 @@ Fabric Loader 0.19.3+, Fabric API 26.2, dan perang-2.0.0.jar di folder mods. Hap
 1. Tempat dipilih di daratan Overworld, 600-1200 blok dari posisimu. Tanah radius 20 diratakan
    (bangunan di area itu akan tertimpa).
 2. Masa damai 5 menit: rebut barang dari piramida 165 chest. Bot juga membuka chest dan memakai armor.
-3. Masa bebas 20 menit: boleh membunuh. 1 dari 4 bot suka menyerang duluan.
+3. Masa bebas 20 menit: boleh membunuh. Beberapa bot suka menyerang duluan; yang sekarat akan kabur.
 4. Perang akhir: semua yang hidup dipindah 2000-4000 blok ke tempat acak. Zona mengecil.
 
 Tim: klik kanan bot untuk mengajak (maksimal 5), klik kanan lagi untuk mengeluarkan.

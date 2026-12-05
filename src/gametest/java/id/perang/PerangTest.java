@@ -8,7 +8,7 @@ import net.minecraft.world.Container;
 
 public class PerangTest {
     /** Jalankan satu pertandingan: piramida, bot looting selama masa damai, masa bebas, perang akhir. */
-    @GameTest(maxTicks = 9000)
+    @GameTest(maxTicks = 36000)
     public void pertandingan(GameTestHelper helper) {
         MinecraftServer server = helper.getLevel().getServer();
         var player = helper.makeMockServerPlayerInLevel();
@@ -28,22 +28,22 @@ public class PerangTest {
             Match.invite(player, match.bots().get(0).mob);
             check(match.bots().get(0).ally, "ajak tim");
         });
-        for (int t : new int[] {1300, 2500, 4900, 6000}) {
-            helper.runAfterDelay(t, () -> report("damai"));
-        }
+        helper.runAfterDelay(1300, () -> report("damai menit 1"));
+        helper.runAfterDelay(3700, () -> report("damai menit 3"));
+        helper.runAfterDelay(6000, () -> report("damai menit 5"));
         helper.runAfterDelay(6300, () -> {
             check(Match.current() != null && Match.current().phase() == Match.Phase.FREE, "masa bebas");
         });
-        helper.runAfterDelay(7500, () -> {
-            report("bebas");
-            if (Match.current() != null) Match.skip(server);
-        });
-        helper.runAfterDelay(7700, () -> {
+        // Masa bebas dibiarkan berjalan penuh 20 menit
+        helper.runAfterDelay(12000, () -> report("bebas menit 5"));
+        helper.runAfterDelay(18000, () -> report("bebas menit 10"));
+        helper.runAfterDelay(29900, () -> report("bebas menit 20"));
+        helper.runAfterDelay(30600, () -> {
             report("perang akhir");
             Match match = Match.current();
             check(match == null || match.phase() == Match.Phase.FINAL, "perang akhir");
         });
-        helper.runAfterDelay(8500, () -> {
+        helper.runAfterDelay(34000, () -> {
             report("akhir tes");
             Match.stop(server);
             helper.succeed();

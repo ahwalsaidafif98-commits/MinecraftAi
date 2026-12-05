@@ -93,8 +93,7 @@ final class Arena {
 
     private static void fillChest(Container chest) {
         List<ItemStack> loot = new ArrayList<>();
-        loot.add(new ItemStack(randomGear()));
-        loot.add(new ItemStack(randomGear()));
+        for (int i = 0; i < 3; i++) loot.add(new ItemStack(randomGear()));
         loot.add(new ItemStack(RANDOM.nextBoolean() ? Items.BREAD : Items.COOKED_BEEF, 2 + RANDOM.nextInt(5)));
         loot.add(new ItemStack(RANDOM.nextBoolean() ? Items.OAK_PLANKS : Items.COBBLESTONE, 8 + RANDOM.nextInt(25)));
         if (RANDOM.nextInt(5) == 0) loot.add(new ItemStack(Items.GOLDEN_APPLE));
@@ -115,7 +114,7 @@ final class Arena {
     private static Item randomGear() {
         int slot = RANDOM.nextInt(Gear.TIERS.length);
         int roll = RANDOM.nextInt(100);
-        int tier = roll < 25 ? 0 : roll < 60 ? 1 : 2;   // 40% diamond
+        int tier = roll < 15 ? 0 : roll < 45 ? 1 : 2;   // 55% diamond
         return Gear.TIERS[slot][tier];
     }
 }
