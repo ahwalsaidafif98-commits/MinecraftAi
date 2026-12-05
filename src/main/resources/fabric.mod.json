@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "id": "perang",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "name": "Perang 20",
   "description": "Senjata api, 19 bot, dan map pertempuran. Ketik /perang solo atau /perang tim.",
   "environment": "*",
-  "entrypoints": { "main": ["id.perang.PerangMod"] },
+  "entrypoints": { "main": ["id.perang.PerangMod"], "client": ["id.perang.PerangClient"] },
   "depends": {
     "fabricloader": ">=0.19.3",
     "minecraft": "~26.2",

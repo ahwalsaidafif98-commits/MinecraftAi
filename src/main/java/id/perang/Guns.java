@@ -50,36 +50,55 @@ final class Guns {
                 RANDOM.nextGaussian() * gun.spread,
                 RANDOM.nextGaussian() * gun.spread,
                 RANDOM.nextGaussian() * gun.spread).normalize();
-            LivingEntity target = trace(level, player, dir, gun.range);
-            if (target != null) hits.merge(target, gun.damage, Float::sum);
+            Shot shot = trace(level, player, dir, gun.range);
+            if (gun.blast > 0) {
+                explode(level, player, shot.point(), gun);
+            } else if (shot.target() != null) {
+                hits.merge(shot.target(), gun.damage, Float::sum);
+            }
         }
         for (Map.Entry<LivingEntity, Float> hit : hits.entrySet()) {
+            hit.getKey().invulnerableTime = 0;   // supaya senjata cepat tetap melukai
             hit.getKey().hurtServer(level, level.damageSources().playerAttack(player), hit.getValue());
         }
         return true;
     }
 
-    private static LivingEntity trace(ServerLevel level, ServerPlayer player, Vec3 dir, double range) {
+    private record Shot(LivingEntity target, Vec3 point) {}
+
+    /** Ledakan bazooka: melukai musuh di sekitarnya tanpa merusak map. */
+    private static void explode(ServerLevel level, ServerPlayer player, Vec3 point, Gun gun) {
+        Cmd.run(level.getServer(), String.format(Locale.ROOT,
+            "particle minecraft:explosion_emitter %.2f %.2f %.2f 0 0 0 0 1 force", point.x, point.y, point.z));
+        sound(level, point, "minecraft:entity.generic.explode", 1.0f);
+        AABB area = new AABB(point, point).inflate(gun.blast);
+        for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, area)) {
+            if (entity == player || !entity.isAlive() || Match.isAlly(entity)) continue;
+            entity.hurtServer(level, level.damageSources().playerAttack(player), gun.damage);
+        }
+    }
+
+    private static Shot trace(ServerLevel level, ServerPlayer player, Vec3 dir, double range) {
         Vec3 from = player.getEyePosition();
         Vec3 to = from.add(dir.scale(range));
         HitResult wall = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
         Vec3 end = wall.getLocation();
 
         LivingEntity best = null;
-        double bestDistance = from.distanceToSqr(end);
+        Vec3 bestPoint = end;
         for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, new AABB(from, end).inflate(1.0))) {
             if (entity == player || !entity.isAlive() || Match.isAlly(entity)) continue;
             Optional<Vec3> point = entity.getBoundingBox().inflate(0.15).clip(from, end);
-            if (point.isPresent() && from.distanceToSqr(point.get()) < bestDistance) {
+            if (point.isPresent() && from.distanceToSqr(point.get()) < from.distanceToSqr(bestPoint)) {
                 best = entity;
-                bestDistance = from.distanceToSqr(point.get());
+                bestPoint = point.get();
             }
         }
-        double length = Math.sqrt(bestDistance);
+        double length = Math.sqrt(from.distanceToSqr(bestPoint));
         for (double d = 2; d < length; d += 3) {
             particle(level, from.add(dir.scale(d)));
         }
-        return best;
+        return new Shot(best, bestPoint);
     }
 
     private static boolean takeAmmo(ServerPlayer player) {

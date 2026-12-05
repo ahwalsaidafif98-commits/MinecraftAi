@@ -11,6 +11,8 @@ import net.minecraft.world.InteractionResult;
 public class PerangMod implements ModInitializer {
     @Override
     public void onInitialize() {
+        ModEntities.register();
+
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
             dispatcher.register(Commands.literal("perang")
                 .then(Commands.literal("solo").executes(context -> {
