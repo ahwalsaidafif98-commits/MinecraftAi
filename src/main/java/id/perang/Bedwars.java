@@ -147,7 +147,14 @@ final class Bedwars {
         if (cur == null) return null;
         int alive = 0, tiers = 0;
         for (P p : cur.parts) { if (!p.elim) alive++; tiers += p.tier; }
-        return "mulai=" + cur.started + " bed=" + !cur.bedDown[0] + "/" + !cur.bedDown[1] + "/" + !cur.bedDown[2] + "/"
+        StringBuilder pos = new StringBuilder();
+        for (P p : cur.parts) {
+            if (p.bot != null && p.attacker) pos.append(" [t").append(p.team).append(" ").append(p.elim ? "X" : "")
+                .append((int) (p.ent.getX() - cur.c.getX())).append(",").append((int) (p.ent.getY() - cur.c.getY())).append(",")
+                .append((int) (p.ent.getZ() - cur.c.getZ())).append(" brk").append(p.brk).append(" nav=")
+                .append(!p.bot.getNavigation().isDone()).append("]");
+        }
+        return pos + " mulai=" + cur.started + " bed=" + !cur.bedDown[0] + "/" + !cur.bedDown[1] + "/" + !cur.bedDown[2] + "/"
             + !cur.bedDown[3] + " hidup=" + alive + " total_tier=" + tiers;
     }
 
