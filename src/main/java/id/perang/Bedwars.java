@@ -32,13 +32,13 @@ import net.minecraft.world.phys.Vec3;
 
 /** Bedwars: 4 tim x 2 (kamu + 7 bot). Hancurkan bed lawan, jaga bedmu. */
 final class Bedwars {
+    private static final String[] IDS = {"red", "blue", "green", "yellow"};
     static final String[] NAMES = {"Merah", "Biru", "Hijau", "Kuning"};
     static final String[] COLORS = {"red", "blue", "green", "yellow"};
     static final Block[] WOOL = blocks("_wool");
     static final Item[] WOOL_ITEM = items("_wool");
     static final Block[] BED = blocks("_bed");
     // Variasi warna digabung di 26.2, jadi diambil lewat registry
-    private static final String[] IDS = {"red", "blue", "green", "yellow"};
 
     private static Block[] blocks(String suffix) {
         Block[] r = new Block[4];
