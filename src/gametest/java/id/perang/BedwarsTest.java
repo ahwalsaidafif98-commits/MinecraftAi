@@ -24,6 +24,9 @@ public class BedwarsTest {
             Shop.sell(player);
             check(Shop.count(player, Items.IRON_INGOT) == 15, "jual");
             System.out.println("BEDWARS toko beli+jual OK");
+            Shop.open(player);
+            check(player.containerMenu instanceof ShopMenu, "gui toko");
+            System.out.println("BEDWARS gui toko terbuka OK");
         });
         helper.runAfterDelay(35500, () -> System.out.println("BEDWARS menit 1: " + Bedwars.report()));
         helper.runAfterDelay(36700, () -> System.out.println("BEDWARS menit 2: " + Bedwars.report()));

@@ -8,9 +8,12 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -42,7 +45,7 @@ final class Shop {
 
     static void register(CommandDispatcher<CommandSourceStack> d) {
         d.register(Commands.literal("shop")
-            .executes(c -> { list(c.getSource().getPlayerOrException()); return 1; })
+            .executes(c -> { open(c.getSource().getPlayerOrException()); return 1; })
             .then(Commands.argument("barang", StringArgumentType.word())
                 .suggests((c, b) -> SharedSuggestionProvider.suggest(IDS, b))
                 .executes(c -> {
@@ -58,6 +61,19 @@ final class Shop {
 
     private static String cur(Item i) {
         return i == Items.IRON_INGOT ? "besi" : i == Items.GOLD_INGOT ? "emas" : "emerald";
+    }
+
+    static void open(ServerPlayer p) {
+        if (!Bedwars.inGame(p)) { say(p, "Toko hanya buka saat minigame."); return; }
+        SimpleContainer box = new SimpleContainer(27);
+        for (int i = 0; i < ALL.size(); i++) {
+            Entry e = ALL.get(i);
+            Item shown = e.id.equals("wool") ? Bedwars.WOOL_ITEM[0] : e.items.length == 4 ? e.items[1] : e.items[0];
+            ItemStack s = new ItemStack(shown, e.count);
+            s.set(DataComponents.CUSTOM_NAME, Component.literal(e.name + " - " + e.price + " " + cur(e.currency)));
+            box.setItem(i, s);
+        }
+        p.openMenu(new SimpleMenuProvider((id, inv, pl) -> new ShopMenu(id, inv, box), Component.literal("Toko Bedwars - klik untuk beli")));
     }
 
     static void list(ServerPlayer p) {

@@ -207,6 +207,7 @@ final class Match {
         }
 
         if (ticks % 20 == 0) updateBar(alive);
+        if (phase == Phase.FINAL && ticks % 20 == 0) confine();
         if (phase == Phase.PEACE && ticks >= PEACE_TICKS) startFree();
         else if (phase == Phase.FREE && ticks >= FREE_TICKS) {
             startMoving();
@@ -215,6 +216,20 @@ final class Match {
         for (int i = 0; i < bots.size(); i++) {
             Bot bot = bots.get(i);
             if (bot.mob.isAlive() && (ticks + i) % 5 == 0) Brain.think(this, bot, player);
+        }
+    }
+
+    /** Bot yang berada di luar zona (karena zona mengecil) dipindah ke dalam supaya tidak macet. */
+    private void confine() {
+        double lim = Math.max(4, (120 - 90 * Math.min(1.0, ticks / (420.0 * 20))) / 2 - 4);
+        for (Bot bot : bots) {
+            if (!bot.mob.isAlive()) continue;
+            double dx = bot.mob.getX() - battle.getX(), dz = bot.mob.getZ() - battle.getZ();
+            if (Math.abs(dx) <= lim && Math.abs(dz) <= lim) continue;
+            int x = battle.getX() + (int) Math.max(-lim, Math.min(lim, dx));
+            int z = battle.getZ() + (int) Math.max(-lim, Math.min(lim, dz));
+            bot.mob.getNavigation().stop();
+            bot.mob.teleportTo(x + 0.5, Arena.surface(level(), x, z), z + 0.5);
         }
     }
 

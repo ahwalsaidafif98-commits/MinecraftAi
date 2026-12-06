@@ -25,9 +25,9 @@ Jangan keluar game di tengah pertandingan.
 Setelah masa damai, bot menyebar jauh dari piramida. Sebagian bot membentuk tim 2-3 bot (tidak saling serang), dan aliansi bubar 3 menit setelah perang akhir dimulai.
 
 ## Bedwars (versi 2.1.0)
-/perang bedwars -> 4 tim x 2: kamu + 1 bot (Merah) melawan 3 tim bot. Inventory harus kosong.
+/perang bedwars -> 4 tim x 4: kamu + 3 bot (Merah) melawan 3 tim bot. Inventory harus kosong.
 Ambil besi/emas dari generator di pulaumu, diamond/emerald dari pulau tengah. Hancurkan bed lawan, jaga bedmu.
-/shop = daftar toko, /shop <id> = beli, /sell = jual barang di tangan (harga jual setengah harga beli).
+/shop = buka GUI toko (klik item untuk beli), /shop <id> = beli lewat chat, /sell = jual barang di tangan (harga jual setengah harga beli).
 Bot ikut upgrade pedang dan armor seiring waktu; satu bot per tim menjaga bed, satu menyerang.
 
 ## Skywars (versi 2.2.0)
@@ -41,3 +41,5 @@ Kit: armor dan pedang netherite, 64 end crystal, golden apple, totem. Pasang cry
 Bot juga memakai crystal, totem, dan golden apple. Batas waktu 8 menit.
 
 Versi 2.4.0: peta Bedwars dan Skywars dibuat ala Hypixel (pulau melayang bulat, tiang lentera, pohon, ender chest dan crafting table di tiap pulau tim).
+
+Versi 2.5.0: Bedwars 4 orang per tim, /shop berupa GUI, bot Survival tidak macet di luar border saat perang akhir.

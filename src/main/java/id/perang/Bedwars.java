@@ -30,7 +30,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.phys.Vec3;
 
-/** Bedwars: 4 tim x 2 (kamu + 7 bot). Hancurkan bed lawan, jaga bedmu. */
+/** Bedwars: 4 tim x 4 (kamu + 15 bot). Hancurkan bed lawan, jaga bedmu. */
 final class Bedwars {
     private static final String[] IDS = {"red", "blue", "green", "yellow"};
     static final String[] NAMES = {"Merah", "Biru", "Hijau", "Kuning"};
@@ -202,8 +202,8 @@ final class Bedwars {
         started = true;
         int k = 0;
         for (int t = 0; t < 4; t++) {
-            for (int j = 0; j < 2; j++) {
-                BlockPos sp = spawn[t].relative(DIR[t].getClockWise(), j == 0 ? -1 : 1);
+            for (int j = 0; j < 4; j++) {
+                BlockPos sp = spawn[t].relative(DIR[t].getClockWise(), -3 + 2 * j);
                 P p = new P();
                 p.team = t;
                 if (t == 0 && j == 0) {
@@ -220,7 +220,7 @@ final class Bedwars {
                     level.addFreshEntity(m);
                     p.bot = m;
                     p.ent = m;
-                    p.attacker = t == 0 || j == 0;
+                    p.attacker = j < 2 || (t == 0 && j == 2);
                 }
                 parts.add(p);
             }
