@@ -246,7 +246,7 @@ final class CrystalPvp {
         }
         if (m.getHealth() < 10 && b.apples > 0 && b.heal == 0) { m.heal(6.0f); b.apples--; b.heal = 60; }
         if (b.crystal != null) {   // ledakkan crystal yang dipasang sebelumnya, kalau bot sendiri cukup jauh
-            if (!b.crystal.isRemoved() && m.distanceToSqr(b.crystal) >= 16) b.crystal.hurtServer(level, level.damageSources().generic(), 1f);
+            if (!b.crystal.isRemoved() && m.distanceToSqr(b.crystal) >= 9) b.crystal.hurtServer(level, level.damageSources().generic(), 1f);
             b.crystal = null;
             return;
         }
@@ -264,8 +264,8 @@ final class CrystalPvp {
             }
         } else if (b.ccd == 0 && placeCrystal(b, en)) {
             b.ccd = 40;
-        } else if (d > 4.5) {
-            m.getNavigation().moveTo(en, 1.0);
+        } else {
+            m.getNavigation().moveTo(en, 1.0);   // belum bisa pasang crystal: dekati untuk adu pedang
         }
     }
 
@@ -277,7 +277,7 @@ final class CrystalPvp {
         for (P o : parts) {
             if (o.team == b.team && !o.elim && o.ent.distanceToSqr(x, y, z) < 25) return false;
         }
-        if (b.bot.distanceToSqr(x, y, z) < 16) return false;
+        if (b.bot.distanceToSqr(x, y, z) < 9) return false;
         EndCrystal cr = new EndCrystal(level, x, y, z);
         cr.setShowBottom(false);
         level.addFreshEntity(cr);
