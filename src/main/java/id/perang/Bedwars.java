@@ -356,7 +356,7 @@ final class Bedwars {
     private void think(P b) {
         BotEntity m = b.bot;
         b.cd = Math.max(0, b.cd - 5);
-        LivingEntity en = nearest(b, 8);
+        LivingEntity en = nearest(b, b.attacker ? 4 : 8);   // penyerang fokus ke bed
         if (en != null) { fight(b, en); return; }
         if (!b.attacker) {   // penjaga: tetap dekat bednya
             BlockPos sp = spawn[b.team];
@@ -381,7 +381,7 @@ final class Bedwars {
             m.getLookControl().setLookAt(bed.getX() + 0.5, bed.getY() + 0.5, bed.getZ() + 0.5);
             m.swing(InteractionHand.MAIN_HAND);
             b.brk += 5;
-            if (b.brk >= 60) { level.destroyBlock(bed, false); b.brk = 0; }
+            if (b.brk >= 40) { level.destroyBlock(bed, false); b.brk = 0; }
         } else {
             b.brk = 0;
             m.getNavigation().moveTo(bed.getX() + 0.5, bed.getY(), bed.getZ() + 0.5, 1.0);
