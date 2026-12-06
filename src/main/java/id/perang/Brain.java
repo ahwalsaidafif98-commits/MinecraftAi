@@ -40,15 +40,18 @@ final class Brain {
             bot.enemy = nearestEnemy(match, bot, player, 20);
         }
 
-        // Di masa bebas, bot yang sekarat memilih kabur
-        if (match.phase() == Match.Phase.FREE && bot.enemy != null && !bot.ally && !bot.aggressive && mob.getHealth() < 6) {
-            double dx = mob.getX() - bot.enemy.getX();
-            double dz = mob.getZ() - bot.enemy.getZ();
-            double length = Math.max(1, Math.sqrt(dx * dx + dz * dz));
-            closeChest(level, bot);
-            mob.getNavigation().moveTo(mob.getX() + dx / length * 12, mob.getY(), mob.getZ() + dz / length * 12, 1.25);
-            if (mob.distanceToSqr(bot.enemy) > 10 * 10) bot.enemy = null;
-            return;
+        // Bot yang sekarat lari terus (masa bebas maupun perang akhir) sampai sembuh
+        if (mob.getHealth() < 6) bot.fleeing = true; else if (mob.getHealth() >= 14) bot.fleeing = false;
+        if (bot.fleeing && !bot.ally && (bot.enemy != null || bot.calmTicks < 200)) {
+            LivingEntity threat = bot.enemy != null ? bot.enemy : nearestEnemy(match, bot, player, 40);
+            if (threat != null) {
+                double dx = mob.getX() - threat.getX();
+                double dz = mob.getZ() - threat.getZ();
+                double length = Math.max(1, Math.sqrt(dx * dx + dz * dz));
+                closeChest(level, bot);
+                mob.getNavigation().moveTo(mob.getX() + dx / length * 14, mob.getY(), mob.getZ() + dz / length * 14, 1.3);
+                return;
+            }
         }
 
         if (bot.enemy != null && match.fighting()) {
@@ -109,12 +112,12 @@ final class Brain {
     private static void fight(ServerLevel level, Bot bot) {
         BotEntity mob = bot.mob;
         mob.getLookControl().setLookAt(bot.enemy, 30.0f, 30.0f);
-        if (mob.distanceToSqr(bot.enemy) > 2.5 * 2.5) {
-            mob.getNavigation().moveTo(bot.enemy, 1.15);
+        if (mob.distanceToSqr(bot.enemy) > 2.2 * 2.2) {
+            mob.getNavigation().moveTo(bot.enemy, 1.0);
         } else if (bot.attackCooldown == 0 && mob.hasLineOfSight(bot.enemy)) {
             mob.swing(InteractionHand.MAIN_HAND);
-            mob.doHurtTarget(level, bot.enemy);
-            bot.attackCooldown = 15 + RANDOM.nextInt(2) * STEP;
+            if (RANDOM.nextInt(100) >= 25) mob.doHurtTarget(level, bot.enemy);
+            bot.attackCooldown = 25 + RANDOM.nextInt(3) * STEP;
         }
     }
 

@@ -59,3 +59,7 @@ Kit: armor dan pedang netherite, 64 end crystal, 64 obsidian, golden apple, ende
 
 ## Versi 2.9.0
 - Mod diganti nama jadi **Practice Offline**. Semua perintah /perang sekarang /practice (contoh: /practice mulai, /practice bedwars hapus, /practice stop).
+
+## Versi 2.9.1
+- Bot lebih mudah: serangan lebih lambat, kadang meleset.
+- Bot yang sekarat (darah < 3 hati) lari terus sampai darahnya pulih, di masa bebas maupun perang akhir.

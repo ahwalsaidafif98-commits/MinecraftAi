@@ -22,4 +22,5 @@ final class Bot {
         this.mob = mob;
         this.aggressive = aggressive;
     }
+    boolean fleeing;
 }
