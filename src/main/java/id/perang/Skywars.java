@@ -110,7 +110,9 @@ final class Skywars {
         return null;
     }
 
-    private void set(BlockPos pos, BlockState s) { level.setBlock(pos, s, 2); }
+    private final List<BlockPos> log = new ArrayList<>();
+
+    private void set(BlockPos pos, BlockState s) { MapKit.set(level, log, pos, s); }
 
     private BlockPos chest(BlockPos pos, boolean rich) {
         set(pos, Blocks.CHEST.defaultBlockState());
@@ -128,17 +130,18 @@ final class Skywars {
     }
 
     private void begin(ServerPlayer pl) {
-        for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++) set(c.offset(x, 0, z), Blocks.STONE_BRICKS.defaultBlockState());
+        MapKit.island(level, log, c, 10, Blocks.GRASS_BLOCK.defaultBlockState());
+        for (int sx : new int[] {-6, 6}) for (int sz : new int[] {-6, 6}) {
+            MapKit.pillar(level, log, c.offset(sx, 1, sz), 8, Blocks.STONE_BRICKS.defaultBlockState());
+        }
         for (int k = 0; k < 8; k++) {
             double a = k * Math.PI / 4;
             centerChests.add(chest(c.offset((int) Math.round(Math.cos(a) * 3), 1, (int) Math.round(Math.sin(a) * 3)), k % 2 == 0));
         }
         for (int i = 0; i < N; i++) {
             BlockPos is = polar(32, i);
-            for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) {
-                set(is.offset(x, 0, z), Blocks.GRASS_BLOCK.defaultBlockState());
-                set(is.offset(x, -1, z), Blocks.DIRT.defaultBlockState());
-            }
+            MapKit.island(level, log, is, 5, Blocks.GRASS_BLOCK.defaultBlockState());
+            MapKit.tree(level, log, is.offset(0, 1, -3));
             P p = new P();
             p.todo.add(chest(is.offset(2, 1, 0), false));
             p.todo.add(chest(is.offset(-2, 1, 0), false));
@@ -286,9 +289,7 @@ final class Skywars {
     private void cleanup() {
         Cmd.run(server, "kill @e[type=perang:bot]");
         if (started) {
-            for (int x = -40; x <= 40; x++) for (int z = -40; z <= 40; z++) for (int y = -1; y <= 1; y++) {
-                set(c.offset(x, y, z), Blocks.AIR.defaultBlockState());
-            }
+            for (BlockPos p : new ArrayList<>(log)) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
         }
         Cmd.run(server, "kill @e[type=minecraft:item,x=" + c.getX() + ",y=" + c.getY() + ",z=" + c.getZ() + ",distance=..60]");
         Cmd.run(server, "forceload remove " + (c.getX() - 56) + " " + (c.getZ() - 56) + " " + (c.getX() + 56) + " " + (c.getZ() + 56));

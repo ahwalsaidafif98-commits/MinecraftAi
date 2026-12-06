@@ -39,3 +39,5 @@ Yang terakhir hidup menang. Jatuh ke bawah = tersingkir.
 /perang crystal -> tim Hijau (kamu + 3 bot) lawan tim Merah (4 bot) di arena obsidian. Inventory harus kosong.
 Kit: armor dan pedang netherite, 64 end crystal, golden apple, totem. Pasang crystal di lantai obsidian, lalu pukul untuk meledak.
 Bot juga memakai crystal, totem, dan golden apple. Batas waktu 8 menit.
+
+Versi 2.4.0: peta Bedwars dan Skywars dibuat ala Hypixel (pulau melayang bulat, tiang lentera, pohon, ender chest dan crafting table di tiap pulau tim).

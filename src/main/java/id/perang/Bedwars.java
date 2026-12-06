@@ -160,17 +160,27 @@ final class Bedwars {
 
     // ---------- persiapan ----------
 
-    private void set(BlockPos pos, BlockState s) { level.setBlock(pos, s, 2); }
+    private final List<BlockPos> log = new ArrayList<>();
+
+    private void set(BlockPos pos, BlockState s) { MapKit.set(level, log, pos, s); }
 
     private void build() {
-        for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++) set(c.offset(x, 0, z), Blocks.STONE_BRICKS.defaultBlockState());
+        BlockState grass = Blocks.GRASS_BLOCK.defaultBlockState();
+        MapKit.island(level, log, c, 9, grass);
         set(c, Blocks.EMERALD_BLOCK.defaultBlockState());
         set(c.offset(3, 0, 3), Blocks.DIAMOND_BLOCK.defaultBlockState());
         set(c.offset(-3, 0, -3), Blocks.DIAMOND_BLOCK.defaultBlockState());
+        for (int sx : new int[] {-5, 5}) for (int sz : new int[] {-5, 5}) {
+            MapKit.pillar(level, log, c.offset(sx, 1, sz), 6, Blocks.STONE_BRICKS.defaultBlockState());
+        }
         for (int t = 0; t < 4; t++) {
             Direction d = DIR[t], side = d.getClockWise();
             BlockPos base = c.relative(d, 26);
-            for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) set(base.offset(x, 0, z), WOOL[t].defaultBlockState());
+            MapKit.island(level, log, base, 6, grass);
+            for (int x = -6; x <= 6; x++) for (int z = -6; z <= 6; z++) {
+                int q = x * x + z * z;
+                if (q > 25 && q <= 36) set(base.offset(x, 0, z), WOOL[t].defaultBlockState());
+            }
             for (int k = 5; k <= 22; k++) for (int w = -1; w <= 1; w++) set(c.relative(d, k).relative(side, w), Blocks.OAK_PLANKS.defaultBlockState());
             foot[t] = base.above();
             BlockState bed = BED[t].defaultBlockState().setValue(BedBlock.FACING, d);
@@ -179,6 +189,11 @@ final class Bedwars {
             gen[t] = base.relative(side, 2);
             set(gen[t], Blocks.IRON_BLOCK.defaultBlockState());
             spawn[t] = base.relative(d.getOpposite(), 2).above();
+            for (int sx : new int[] {-4, 4}) for (int sz : new int[] {-4, 4}) {
+                MapKit.pillar(level, log, base.offset(sx, 1, sz), 3, WOOL[t].defaultBlockState());
+            }
+            set(base.relative(side, -3).above(), Blocks.ENDER_CHEST.defaultBlockState());
+            set(base.relative(side, -3).relative(d, 1).above(), Blocks.CRAFTING_TABLE.defaultBlockState());
         }
     }
 
@@ -394,10 +409,7 @@ final class Bedwars {
         Cmd.run(server, "kill @e[type=perang:bot]");
         for (int t = 0; t < 4; t++) Cmd.run(server, "team remove bw" + t);
         if (started) {
-            for (int x = -30; x <= 30; x++) for (int z = -4; z <= 4; z++) for (int y = 0; y <= 3; y++) {
-                set(c.offset(x, y, z), Blocks.AIR.defaultBlockState());
-                set(c.offset(z, y, x), Blocks.AIR.defaultBlockState());
-            }
+            for (BlockPos p : new ArrayList<>(log)) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
         }
         Cmd.run(server, "kill @e[type=minecraft:item,x=" + c.getX() + ",y=" + c.getY() + ",z=" + c.getZ() + ",distance=..60]");
         Cmd.run(server, "forceload remove " + (c.getX() - 56) + " " + (c.getZ() - 56) + " " + (c.getX() + 56) + " " + (c.getZ() + 56));
