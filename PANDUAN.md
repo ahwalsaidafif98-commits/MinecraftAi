@@ -48,3 +48,7 @@ Versi 2.5.0: Bedwars 4 orang per tim, /shop berupa GUI, bot Survival tidak macet
 /perang ffamace -> kamu + 19-29 bot (total 20-30) semua lawan semua di arena langit dengan menara tinggi. Inventory harus kosong.
 Kit: elytra, armor netherite, mace (Wind Burst III, Density V), pedang, spear, 64 firework, 64 wind charge, golden apple, potion, 10 totem (+1 di tangan kiri).
 Terbang dengan elytra + firework, lalu hantam dari atas dengan mace. Zona mengecil setelah 30 detik.
+
+## FFA Crystal (versi 2.7.0)
+/perang ffacrystal -> kamu + 19-29 bot (total 20-30) semua lawan semua di arena obsidian. Inventory harus kosong.
+Kit: armor dan pedang netherite, 64 end crystal, 64 obsidian, golden apple, ender pearl, potion, 10 totem (+1 di tangan kiri). Bot juga memakai crystal.

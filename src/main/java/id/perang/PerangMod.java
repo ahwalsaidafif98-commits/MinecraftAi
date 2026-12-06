@@ -45,6 +45,10 @@ public class PerangMod implements ModInitializer {
                     Ffa.start(context.getSource().getPlayerOrException(), Ffa.Mode.MACE);
                     return 1;
                 }))
+                .then(Commands.literal("ffacrystal").executes(context -> {
+                    Ffa.start(context.getSource().getPlayerOrException(), Ffa.Mode.CRYSTAL);
+                    return 1;
+                }))
                 .then(Commands.literal("lanjut").executes(context -> {
                     Match.skip(context.getSource().getServer());
                     return 1;

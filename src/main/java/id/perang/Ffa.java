@@ -15,13 +15,14 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-/** FFA (semua lawan semua): kamu + 19-29 bot di arena langit. Mode MACE. */
+/** FFA (semua lawan semua): kamu + 19-29 bot di arena langit. Mode MACE atau CRYSTAL. */
 final class Ffa {
     enum Mode { MACE, CRYSTAL }
 
@@ -33,7 +34,8 @@ final class Ffa {
         LivingEntity ent;
         ServerPlayer player;
         BotEntity bot;
-        int cd, lunge, heal, totems = 6, apples = 10;
+        int cd, lunge, heal, ccd, totems = 6, apples = 10;
+        EndCrystal crystal;
         boolean elim;
     }
 
@@ -112,14 +114,15 @@ final class Ffa {
     private void set(BlockPos pos, BlockState s) { MapKit.set(level, log, pos, s); }
 
     private void begin(ServerPlayer pl) {
-        BlockState stone = Blocks.STONE_BRICKS.defaultBlockState();
+        boolean cr = mode == Mode.CRYSTAL;
+        BlockState stone = cr ? Blocks.OBSIDIAN.defaultBlockState() : Blocks.STONE_BRICKS.defaultBlockState();
         for (int x = -40; x <= 40; x++) for (int z = -40; z <= 40; z++) {
             if (x * x + z * z > 1600) continue;
-            set(c.offset(x, 0, z), Blocks.GRASS_BLOCK.defaultBlockState());
-            set(c.offset(x, -1, z), Blocks.DIRT.defaultBlockState());
-            set(c.offset(x, -2, z), Blocks.STONE.defaultBlockState());
+            set(c.offset(x, 0, z), cr ? stone : Blocks.GRASS_BLOCK.defaultBlockState());
+            set(c.offset(x, -1, z), cr ? stone : Blocks.DIRT.defaultBlockState());
+            set(c.offset(x, -2, z), cr ? stone : Blocks.STONE.defaultBlockState());
         }
-        for (int i = 0; i < 8; i++) {   // menara tinggi untuk terbang dan menghantam
+        for (int i = 0; i < (cr ? 0 : 8); i++) {   // menara tinggi untuk terbang dan menghantam
             double a = i * Math.PI / 4 + 0.4;
             BlockPos b = c.offset((int) Math.round(Math.cos(a) * 22), 1, (int) Math.round(Math.sin(a) * 22));
             int h = 14 + (i % 4) * 7;
@@ -127,7 +130,7 @@ final class Ffa {
             for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) set(b.offset(dx, h, dz), stone);
             set(b.offset(0, h + 1, 0), Blocks.LANTERN.defaultBlockState());
         }
-        for (int i = 0; i < 14; i++) {
+        for (int i = 0; i < (cr ? 30 : 14); i++) {
             BlockPos b = c.offset(RANDOM.nextInt(61) - 30, 1, RANDOM.nextInt(61) - 30);
             if (b.getX() * 0 + (b.getX() - c.getX()) * (b.getX() - c.getX()) + (b.getZ() - c.getZ()) * (b.getZ() - c.getZ()) < 900) MapKit.pillar(level, log, b, 4 + RANDOM.nextInt(5), stone);
         }
@@ -161,12 +164,34 @@ final class Ffa {
         Cmd.run(server, "worldborder center " + c.getX() + " " + c.getZ());
         Cmd.run(server, "worldborder set 84");
         Cmd.run(server, "gamemode survival " + pname);
-        Cmd.run(server, "title " + pname + " title \"FFA MACE\"");
+        Cmd.run(server, "title " + pname + " title \"FFA " + mode + "\"");
         say(total + " peserta, semua lawan semua. Mulai dalam 10 detik! Zona mengecil setelah 30 detik. Yang terakhir hidup menang.");
     }
 
     /** Isi inventory. Pemain mendapat semuanya; bot hanya armor dan mace. */
+    private void kitCrystal(String who, boolean player) {
+        String e = "item replace entity " + who + " ";
+        String prot = "[enchantments={\"minecraft:protection\":4,\"minecraft:unbreaking\":3,\"minecraft:mending\":1}]";
+        Cmd.run(server, e + "armor.head with minecraft:netherite_helmet" + prot);
+        Cmd.run(server, e + "armor.chest with minecraft:netherite_chestplate" + prot);
+        Cmd.run(server, e + "armor.legs with minecraft:netherite_leggings" + prot);
+        Cmd.run(server, e + "armor.feet with minecraft:netherite_boots" + prot);
+        Cmd.run(server, e + "weapon.mainhand with minecraft:netherite_sword[enchantments={\"minecraft:sharpness\":5,\"minecraft:unbreaking\":3}]");
+        if (!player) return;
+        Cmd.run(server, e + "weapon.offhand with minecraft:totem_of_undying");
+        Cmd.run(server, e + "hotbar.0 with minecraft:netherite_sword[enchantments={\"minecraft:sharpness\":5,\"minecraft:unbreaking\":3}]");
+        Cmd.run(server, e + "hotbar.1 with minecraft:end_crystal 64");
+        Cmd.run(server, e + "hotbar.2 with minecraft:obsidian 64");
+        Cmd.run(server, e + "hotbar.3 with minecraft:golden_apple 32");
+        Cmd.run(server, e + "hotbar.4 with minecraft:ender_pearl 16");
+        Cmd.run(server, e + "hotbar.5 with minecraft:splash_potion[potion_contents={potion:\"minecraft:strong_healing\"}]");
+        Cmd.run(server, e + "hotbar.6 with minecraft:splash_potion[potion_contents={potion:\"minecraft:strong_strength\"}]");
+        Cmd.run(server, e + "hotbar.7 with minecraft:splash_potion[potion_contents={potion:\"minecraft:strong_swiftness\"}]");
+        for (int i = 0; i < 10; i++) Cmd.run(server, e + "inventory." + i + " with minecraft:totem_of_undying");
+    }
+
     private void kit(String who, boolean player) {
+        if (mode == Mode.CRYSTAL) { kitCrystal(who, player); return; }
         String e = "item replace entity " + who + " ";
         String prot = "[enchantments={\"minecraft:protection\":4,\"minecraft:unbreaking\":3,\"minecraft:mending\":1}]";
         Cmd.run(server, e + "armor.head with minecraft:netherite_helmet" + prot);
@@ -257,6 +282,7 @@ final class Ffa {
             b.totems--;
         }
         if (m.getHealth() < 10 && b.apples > 0 && b.heal == 0) { m.heal(6.0f); b.apples--; b.heal = 60; }
+        if (mode == Mode.CRYSTAL) { crystalAi(b); return; }
         LivingEntity en = nearest(b);
         if (en == null) return;
         double dx = en.getX() - m.getX(), dz = en.getZ() - m.getZ();
@@ -277,7 +303,48 @@ final class Ffa {
         }
     }
 
+    /** Bot crystal: pasang crystal di belakang musuh lalu ledakkan dari jarak aman. */
+    private void crystalAi(P b) {
+        BotEntity m = b.bot;
+        b.ccd = Math.max(0, b.ccd - 5);
+        if (b.crystal != null) {
+            if (!b.crystal.isRemoved() && m.distanceToSqr(b.crystal) >= 9) b.crystal.hurtServer(level, level.damageSources().generic(), 1f);
+            b.crystal = null;
+            return;
+        }
+        LivingEntity en = nearest(b);
+        if (en == null) return;
+        double d = Math.sqrt(m.distanceToSqr(en));
+        m.getLookControl().setLookAt(en, 30.0f, 30.0f);
+        if (d > 7) {
+            m.getNavigation().moveTo(en, 1.2);
+        } else if (d < 3) {
+            if (b.cd == 0 && m.hasLineOfSight(en)) {
+                m.swing(InteractionHand.MAIN_HAND);
+                m.doHurtTarget(level, en);
+                b.cd = 15;
+            }
+        } else if (b.ccd == 0 && placeCrystal(b, en)) {
+            b.ccd = 40;
+        } else {
+            m.getNavigation().moveTo(en, 1.0);
+        }
+    }
+
+    private boolean placeCrystal(P b, LivingEntity en) {
+        double dx = en.getX() - b.bot.getX(), dz = en.getZ() - b.bot.getZ();
+        double len = Math.max(0.1, Math.hypot(dx, dz));
+        double x = Math.floor(en.getX() + dx / len) + 0.5, z = Math.floor(en.getZ() + dz / len) + 0.5, y = c.getY() + 1;
+        if (b.bot.distanceToSqr(x, y, z) < 9) return false;
+        EndCrystal cr = new EndCrystal(level, x, y, z);
+        cr.setShowBottom(false);
+        level.addFreshEntity(cr);
+        b.crystal = cr;
+        return true;
+    }
+
     private void cleanup() {
+        Cmd.run(server, "kill @e[type=minecraft:end_crystal,x=" + c.getX() + ",y=" + c.getY() + ",z=" + c.getZ() + ",distance=..70]");
         Cmd.run(server, "kill @e[type=perang:bot]");
         for (BlockPos p : new ArrayList<>(log)) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
         Cmd.run(server, "kill @e[type=minecraft:item,x=" + c.getX() + ",y=" + c.getY() + ",z=" + c.getZ() + ",distance=..70]");

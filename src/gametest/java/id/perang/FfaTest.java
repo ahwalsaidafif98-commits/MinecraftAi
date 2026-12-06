@@ -35,4 +35,20 @@ public class FfaTest {
             helper.succeed();
         });
     }
+
+    @GameTest(maxTicks = 68000)
+    public void ffaCrystal(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var player = helper.makeMockServerPlayerInLevel();
+        player.getInventory().clearContent();
+        helper.runAfterDelay(59000, () -> { Cmd.verbose = true; Ffa.start(player, Ffa.Mode.CRYSTAL); });
+        helper.runAfterDelay(59300, () -> { Cmd.verbose = false; System.out.println("FFAC awal: " + Ffa.report()); });
+        for (int t : new int[] {60500, 62000, 64000}) {
+            helper.runAfterDelay(t, () -> System.out.println("FFAC t=" + (t - 59000) + ": " + Ffa.report()));
+        }
+        helper.runAfterDelay(65500, () -> {
+            Ffa.stop(server);
+            helper.succeed();
+        });
+    }
 }
