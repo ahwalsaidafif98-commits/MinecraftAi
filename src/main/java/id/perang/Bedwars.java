@@ -1,0 +1,386 @@
+package id.perang;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.UUID;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.phys.Vec3;
+
+/** Bedwars: 4 tim x 2 (kamu + 7 bot). Hancurkan bed lawan, jaga bedmu. */
+final class Bedwars {
+    static final String[] NAMES = {"Merah", "Biru", "Hijau", "Kuning"};
+    static final String[] COLORS = {"red", "blue", "green", "yellow"};
+    static final Block[] WOOL = {Blocks.RED_WOOL, Blocks.BLUE_WOOL, Blocks.GREEN_WOOL, Blocks.YELLOW_WOOL};
+    static final Item[] WOOL_ITEM = {Items.RED_WOOL, Items.BLUE_WOOL, Items.GREEN_WOOL, Items.YELLOW_WOOL};
+    static final Block[] BED = {Blocks.RED_BED, Blocks.BLUE_BED, Blocks.GREEN_BED, Blocks.YELLOW_BED};
+    static final Direction[] DIR = {Direction.EAST, Direction.SOUTH, Direction.WEST, Direction.NORTH};
+    static final int[] COST = {8, 20, 40, 70, 110, 160};   // poin bot untuk tiap peningkatan gear
+    static final Item[][] SETS = {
+        {Items.CHAINMAIL_HELMET, Items.CHAINMAIL_CHESTPLATE, Items.CHAINMAIL_LEGGINGS, Items.CHAINMAIL_BOOTS},
+        {Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_BOOTS},
+        {Items.DIAMOND_HELMET, Items.DIAMOND_CHESTPLATE, Items.DIAMOND_LEGGINGS, Items.DIAMOND_BOOTS}};
+    static final Item[] SWORDS = {Items.STONE_SWORD, Items.IRON_SWORD, Items.DIAMOND_SWORD};
+
+    private static Bedwars cur;
+
+    private static final class P {
+        LivingEntity ent;
+        ServerPlayer player;
+        BotEntity bot;
+        int team, cd, pts, tier, brk;
+        boolean elim, attacker;
+    }
+
+    private final MinecraftServer server;
+    private final ServerLevel level;
+    private final UUID pid;
+    private final String pname;
+    private final Vec3 home;
+    private final List<P> parts = new ArrayList<>();
+    private final BlockPos[] foot = new BlockPos[4], spawn = new BlockPos[4], gen = new BlockPos[4];
+    private final boolean[] bedDown = new boolean[4];
+    private BlockPos c;
+    private boolean started;
+    private int ticks, endAt;
+
+    private Bedwars(ServerPlayer p) {
+        level = (ServerLevel) p.level();
+        server = level.getServer();
+        pid = p.getUUID();
+        pname = p.getScoreboardName();
+        home = p.position();
+    }
+
+    // ---------- umum ----------
+
+    static boolean active() { return cur != null; }
+
+    static boolean inGame(ServerPlayer p) { return cur != null && cur.started && p.getUUID().equals(cur.pid); }
+
+    static void start(ServerPlayer p) {
+        ServerLevel level = (ServerLevel) p.level();
+        MinecraftServer s = level.getServer();
+        String msg = null;
+        if (level != s.overworld()) msg = "Mulai dari Overworld dulu.";
+        else if (cur != null) msg = "Ketik /perang stop dulu.";
+        else if (!p.getInventory().isEmpty()) msg = "Simpan barangmu dulu: inventory harus kosong (barang minigame akan dihapus saat selesai).";
+        if (msg != null) { p.sendSystemMessage(Component.literal(msg)); return; }
+        cur = new Bedwars(p);
+        BlockPos land = Arena.findLand(level, p.getBlockX(), p.getBlockZ(), 600, 1200);
+        cur.c = new BlockPos(land.getX(), Math.min(200, land.getY() + 45), land.getZ());
+        Cmd.run(s, "forceload add " + (cur.c.getX() - 56) + " " + (cur.c.getZ() - 56) + " " + (cur.c.getX() + 56) + " " + (cur.c.getZ() + 56));
+        Cmd.run(s, "gamerule spawn_mobs false");
+        Cmd.run(s, "time set day");
+        Cmd.run(s, "weather clear");
+        Cmd.run(s, "gamemode spectator " + cur.pname);
+        Cmd.run(s, "tp " + cur.pname + " " + cur.c.getX() + " " + (cur.c.getY() + 12) + " " + cur.c.getZ());
+        Cmd.run(s, "title " + cur.pname + " title \"Menyiapkan Bedwars...\"");
+    }
+
+    static void stop(MinecraftServer server) {
+        if (cur == null) return;
+        cur.cleanup();
+        cur = null;
+    }
+
+    static void tick(MinecraftServer server) {
+        if (cur == null) return;
+        if (cur.server != server) { cur = null; return; }
+        cur.update();
+    }
+
+    static boolean allowDamage(LivingEntity victim, Entity attacker) {
+        if (cur == null) return true;
+        P v = cur.find(victim), a = cur.find(attacker);
+        if (v == null) return true;
+        if (!cur.started) return false;
+        return a == null || a.team != v.team;
+    }
+
+    static boolean allowDeath(LivingEntity e) {
+        if (cur == null) return true;
+        P p = cur.find(e);
+        return p == null || cur.died(p);
+    }
+
+    /** Dipakai tes otomatis. */
+    static String report() {
+        if (cur == null) return null;
+        int alive = 0, tiers = 0;
+        for (P p : cur.parts) { if (!p.elim) alive++; tiers += p.tier; }
+        return "mulai=" + cur.started + " bed=" + !cur.bedDown[0] + "/" + !cur.bedDown[1] + "/" + !cur.bedDown[2] + "/"
+            + !cur.bedDown[3] + " hidup=" + alive + " total_tier=" + tiers;
+    }
+
+    // ---------- persiapan ----------
+
+    private void set(BlockPos pos, BlockState s) { level.setBlock(pos, s, 2); }
+
+    private void build() {
+        for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++) set(c.offset(x, 0, z), Blocks.STONE_BRICKS.defaultBlockState());
+        set(c, Blocks.EMERALD_BLOCK.defaultBlockState());
+        set(c.offset(3, 0, 3), Blocks.DIAMOND_BLOCK.defaultBlockState());
+        set(c.offset(-3, 0, -3), Blocks.DIAMOND_BLOCK.defaultBlockState());
+        for (int t = 0; t < 4; t++) {
+            Direction d = DIR[t], side = d.getClockWise();
+            BlockPos base = c.relative(d, 26);
+            for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) set(base.offset(x, 0, z), WOOL[t].defaultBlockState());
+            for (int k = 5; k <= 22; k++) for (int w = -1; w <= 1; w++) set(c.relative(d, k).relative(side, w), Blocks.OAK_PLANKS.defaultBlockState());
+            foot[t] = base.above();
+            BlockState bed = BED[t].defaultBlockState().setValue(BedBlock.FACING, d);
+            set(foot[t], bed.setValue(BedBlock.PART, BedPart.FOOT));
+            set(foot[t].relative(d), bed.setValue(BedBlock.PART, BedPart.HEAD));
+            gen[t] = base.relative(side, 2);
+            set(gen[t], Blocks.IRON_BLOCK.defaultBlockState());
+            spawn[t] = base.relative(d.getOpposite(), 2).above();
+        }
+    }
+
+    private void begin(ServerPlayer pl) {
+        build();
+        started = true;
+        int k = 0;
+        for (int t = 0; t < 4; t++) {
+            for (int j = 0; j < 2; j++) {
+                BlockPos sp = spawn[t].relative(DIR[t].getClockWise(), j == 0 ? -1 : 1);
+                P p = new P();
+                p.team = t;
+                if (t == 0 && j == 0) {
+                    p.player = pl;
+                    p.ent = pl;
+                    Cmd.run(server, "tp " + pname + " " + (sp.getX() + 0.5) + " " + sp.getY() + " " + (sp.getZ() + 0.5));
+                } else {
+                    BotEntity m = new BotEntity(ModEntities.BOT, level);
+                    m.setPos(sp.getX() + 0.5, sp.getY(), sp.getZ() + 0.5);
+                    m.setCustomName(Component.literal(BotNames.ALL.get(k++)));
+                    m.setCustomNameVisible(true);
+                    m.setPersistenceRequired();
+                    m.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.WOODEN_SWORD));
+                    level.addFreshEntity(m);
+                    p.bot = m;
+                    p.ent = m;
+                    p.attacker = t == 0 || j == 0;
+                }
+                parts.add(p);
+            }
+        }
+        for (int t = 0; t < 4; t++) {
+            Cmd.run(server, "team remove bw" + t);
+            Cmd.run(server, "team add bw" + t);
+            Cmd.run(server, "team modify bw" + t + " color " + COLORS[t]);
+        }
+        for (P p : parts) Cmd.run(server, "team join bw" + p.team + " " + sel(p));
+        pl.getInventory().add(new ItemStack(Items.WOODEN_SWORD));
+        Cmd.run(server, "gamemode survival " + pname);
+        Cmd.run(server, "effect give " + pname + " minecraft:saturation 1 20");
+        Cmd.run(server, "title " + pname + " title \"BEDWARS - Tim Merah\"");
+        say("Hancurkan bed lawan, jaga bedmu! Ambil besi/emas dari generator. /shop untuk beli, /sell untuk jual.");
+    }
+
+    private String sel(P p) { return p.player != null ? p.player.getScoreboardName() : p.bot.getStringUUID(); }
+
+    private void say(String text) {
+        ServerPlayer p = server.getPlayerList().getPlayer(pid);
+        if (p != null) p.sendSystemMessage(Component.literal(text));
+    }
+
+    private P find(Entity e) {
+        for (P p : parts) if (p.ent == e) return p;
+        return null;
+    }
+
+    private boolean bedAlive(int t) { return level.getBlockState(foot[t]).is(BED[t]); }
+
+    // ---------- jalannya game ----------
+
+    private void update() {
+        ticks++;
+        ServerPlayer pl = server.getPlayerList().getPlayer(pid);
+        if (pl == null) { stop(server); return; }
+        if (!started) { if (ticks == 60) begin(pl); return; }
+        if (endAt > 0) { if (ticks >= endAt) stop(server); return; }
+        for (int t = 0; t < 4; t++) {
+            if (ticks % 40 == 0) drop(gen[t], Items.IRON_INGOT);
+            if (ticks % 160 == 0) drop(gen[t], Items.GOLD_INGOT);
+        }
+        if (ticks % 600 == 0) { drop(c.offset(3, 0, 3), Items.DIAMOND); drop(c.offset(-3, 0, -3), Items.DIAMOND); }
+        if (ticks % 1200 == 0) drop(c, Items.EMERALD);
+        for (int i = 0; i < parts.size(); i++) {
+            P p = parts.get(i);
+            if (p.bot != null && !p.elim && (ticks + i) % 5 == 0) think(p);
+        }
+        if (ticks % 20 == 0) second();
+    }
+
+    private void drop(BlockPos base, Item item) {
+        ItemEntity e = new ItemEntity(level, base.getX() + 0.5, base.getY() + 1.2, base.getZ() + 0.5, new ItemStack(item));
+        e.setDeltaMovement(0, 0.1, 0);
+        level.addFreshEntity(e);
+    }
+
+    private void second() {
+        Set<Integer> alive = new HashSet<>();
+        for (P p : parts) {
+            if (p.elim) continue;
+            if (p.bot != null && !p.bot.isAlive()) { p.elim = true; continue; }
+            if (p.ent.getY() < c.getY() - 12 && died(p) && p.bot != null) {
+                p.ent.hurtServer(level, level.damageSources().generic(), 1000f);
+            }
+            if (p.bot != null) {
+                p.pts += 1 + ticks / 2400;
+                while (p.tier < COST.length && p.pts >= COST[p.tier]) upgrade(p);
+            }
+            if (!p.elim) alive.add(p.team);
+        }
+        StringBuilder bar = new StringBuilder();
+        for (int t = 0; t < 4; t++) {
+            boolean a = bedAlive(t);
+            if (!a && !bedDown[t]) { bedDown[t] = true; say("Bed tim " + NAMES[t] + " hancur!"); }
+            bar.append(NAMES[t]).append(a ? ": bed ada   " : ": tanpa bed   ");
+        }
+        Cmd.run(server, "title " + pname + " actionbar \"" + bar + "\"");
+        if (alive.size() <= 1) {
+            String who = alive.isEmpty() ? "Tidak ada" : "Tim " + NAMES[alive.iterator().next()];
+            say(who + " menang!");
+            Cmd.run(server, "title " + pname + " title \"" + who.toUpperCase(Locale.ROOT) + " MENANG\"");
+            endAt = ticks + 100;
+        }
+    }
+
+    private void upgrade(P p) {
+        int i = p.tier++;
+        if (i % 2 == 0) {
+            p.bot.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(SWORDS[i / 2]));
+        } else {
+            for (int s = 0; s < 4; s++) p.bot.setItemSlot(Gear.SLOTS[s], new ItemStack(SETS[i / 2][s]));
+        }
+    }
+
+    /** Dipanggil saat peserta akan mati. false = batal mati (respawn atau jadi penonton). */
+    private boolean died(P p) {
+        if (p.elim) return true;
+        LivingEntity e = p.ent;
+        if (started && bedAlive(p.team)) {
+            BlockPos sp = spawn[p.team];
+            e.setHealth(e.getMaxHealth());
+            if (p.player != null) {
+                Cmd.run(server, "tp " + pname + " " + (sp.getX() + 0.5) + " " + sp.getY() + " " + (sp.getZ() + 0.5));
+            } else {
+                p.bot.teleportTo(sp.getX() + 0.5, sp.getY(), sp.getZ() + 0.5);
+            }
+            Cmd.run(server, "effect give " + sel(p) + " minecraft:resistance 4 4");
+            return false;
+        }
+        p.elim = true;
+        say(e.getName().getString() + " tersingkir!");
+        if (p.player == null) return true;
+        e.setHealth(e.getMaxHealth());
+        Cmd.run(server, "gamemode spectator " + pname);
+        Cmd.run(server, "tp " + pname + " " + c.getX() + " " + (c.getY() + 8) + " " + c.getZ());
+        say("Kamu tersingkir. Tonton sampai selesai, atau /perang stop.");
+        return false;
+    }
+
+    // ---------- otak bot ----------
+
+    private LivingEntity nearest(P me, double range) {
+        LivingEntity best = null;
+        double bd = range * range;
+        for (P o : parts) {
+            if (o.team == me.team || o.elim || !o.ent.isAlive()) continue;
+            if (o.player != null && (o.player.isSpectator() || o.player.isCreative())) continue;
+            double d = me.bot.distanceToSqr(o.ent);
+            if (d < bd) { bd = d; best = o.ent; }
+        }
+        return best;
+    }
+
+    private void fight(P b, LivingEntity en) {
+        BotEntity m = b.bot;
+        m.getLookControl().setLookAt(en, 30.0f, 30.0f);
+        if (m.distanceToSqr(en) > 2.5 * 2.5) {
+            m.getNavigation().moveTo(en, 1.15);
+        } else if (b.cd == 0 && m.hasLineOfSight(en)) {
+            m.swing(InteractionHand.MAIN_HAND);
+            m.doHurtTarget(level, en);
+            b.cd = 15;
+        }
+    }
+
+    private void think(P b) {
+        BotEntity m = b.bot;
+        b.cd = Math.max(0, b.cd - 5);
+        LivingEntity en = nearest(b, 8);
+        if (en != null) { fight(b, en); return; }
+        if (!b.attacker) {   // penjaga: tetap dekat bednya
+            BlockPos sp = spawn[b.team];
+            if (m.distanceToSqr(sp.getX() + 0.5, sp.getY(), sp.getZ() + 0.5) > 36) m.getNavigation().moveTo(sp.getX() + 0.5, sp.getY(), sp.getZ() + 0.5, 1.0);
+            return;
+        }
+        int target = -1;
+        double best = Double.MAX_VALUE;
+        for (int t = 0; t < 4; t++) {
+            if (t == b.team || !bedAlive(t)) continue;
+            double d = m.distanceToSqr(foot[t].getX() + 0.5, foot[t].getY(), foot[t].getZ() + 0.5);
+            if (d < best) { best = d; target = t; }
+        }
+        if (target < 0) {
+            en = nearest(b, 999);
+            if (en != null) fight(b, en);
+            return;
+        }
+        BlockPos bed = foot[target];
+        if (best < 3.5 * 3.5) {
+            m.getNavigation().stop();
+            m.getLookControl().setLookAt(bed.getX() + 0.5, bed.getY() + 0.5, bed.getZ() + 0.5);
+            m.swing(InteractionHand.MAIN_HAND);
+            b.brk += 5;
+            if (b.brk >= 60) { level.destroyBlock(bed, false); b.brk = 0; }
+        } else {
+            b.brk = 0;
+            m.getNavigation().moveTo(bed.getX() + 0.5, bed.getY(), bed.getZ() + 0.5, 1.0);
+        }
+    }
+
+    // ---------- selesai ----------
+
+    private void cleanup() {
+        Cmd.run(server, "kill @e[type=perang:bot]");
+        for (int t = 0; t < 4; t++) Cmd.run(server, "team remove bw" + t);
+        if (started) {
+            for (int x = -30; x <= 30; x++) for (int z = -4; z <= 4; z++) for (int y = 0; y <= 3; y++) {
+                set(c.offset(x, y, z), Blocks.AIR.defaultBlockState());
+                set(c.offset(z, y, x), Blocks.AIR.defaultBlockState());
+            }
+        }
+        Cmd.run(server, "kill @e[type=minecraft:item,x=" + c.getX() + ",y=" + c.getY() + ",z=" + c.getZ() + ",distance=..60]");
+        Cmd.run(server, "forceload remove " + (c.getX() - 56) + " " + (c.getZ() - 56) + " " + (c.getX() + 56) + " " + (c.getZ() + 56));
+        Cmd.run(server, "gamerule spawn_mobs true");
+        ServerPlayer pl = server.getPlayerList().getPlayer(pid);
+        if (pl != null) pl.getInventory().clearContent();
+        Cmd.run(server, "gamemode survival " + pname);
+        Cmd.run(server, String.format(Locale.ROOT, "execute in minecraft:overworld run tp %s %.2f %.2f %.2f", pname, home.x, home.y, home.z));
+    }
+}

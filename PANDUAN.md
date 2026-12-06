@@ -23,3 +23,9 @@ Kalau kamu mati, pertandingan selesai.
 Jangan keluar game di tengah pertandingan.
 
 Setelah masa damai, bot menyebar jauh dari piramida. Sebagian bot membentuk tim 2-3 bot (tidak saling serang), dan aliansi bubar 3 menit setelah perang akhir dimulai.
+
+## Bedwars (versi 2.1.0)
+/perang bedwars -> 4 tim x 2: kamu + 1 bot (Merah) melawan 3 tim bot. Inventory harus kosong.
+Ambil besi/emas dari generator di pulaumu, diamond/emerald dari pulau tengah. Hancurkan bed lawan, jaga bedmu.
+/shop = daftar toko, /shop <id> = beli, /sell = jual barang di tangan (harga jual setengah harga beli).
+Bot ikut upgrade pedang dan armor seiring waktu; satu bot per tim menjaga bed, satu menyerang.
