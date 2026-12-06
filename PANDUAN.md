@@ -34,3 +34,8 @@ Bot ikut upgrade pedang dan armor seiring waktu; satu bot per tim menjaga bed, s
 /perang skywars -> kamu + 11 bot, masing-masing di pulau langit dengan 2 chest. Inventory harus kosong.
 30 detik pertama damai untuk loot, jembatan ke pulau tengah (chest terbaik) muncul di detik ke-60.
 Yang terakhir hidup menang. Jatuh ke bawah = tersingkir.
+
+## Crystal PvP (versi 2.3.0)
+/perang crystal -> tim Hijau (kamu + 3 bot) lawan tim Merah (4 bot) di arena obsidian. Inventory harus kosong.
+Kit: armor dan pedang netherite, 64 end crystal, golden apple, totem. Pasang crystal di lantai obsidian, lalu pukul untuk meledak.
+Bot juga memakai crystal, totem, dan golden apple. Batas waktu 8 menit.
