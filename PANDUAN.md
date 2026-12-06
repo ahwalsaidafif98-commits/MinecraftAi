@@ -43,3 +43,8 @@ Bot juga memakai crystal, totem, dan golden apple. Batas waktu 8 menit.
 Versi 2.4.0: peta Bedwars dan Skywars dibuat ala Hypixel (pulau melayang bulat, tiang lentera, pohon, ender chest dan crafting table di tiap pulau tim).
 
 Versi 2.5.0: Bedwars 4 orang per tim, /shop berupa GUI, bot Survival tidak macet di luar border saat perang akhir.
+
+## FFA Mace (versi 2.6.0)
+/perang ffamace -> kamu + 19-29 bot (total 20-30) semua lawan semua di arena langit dengan menara tinggi. Inventory harus kosong.
+Kit: elytra, armor netherite, mace (Wind Burst III, Density V), pedang, spear, 64 firework, 64 wind charge, golden apple, potion, 10 totem (+1 di tangan kiri).
+Terbang dengan elytra + firework, lalu hantam dari atas dengan mace. Zona mengecil setelah 30 detik.

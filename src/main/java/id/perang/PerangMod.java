@@ -41,6 +41,10 @@ public class PerangMod implements ModInitializer {
                     CrystalPvp.start(context.getSource().getPlayerOrException());
                     return 1;
                 }))
+                .then(Commands.literal("ffamace").executes(context -> {
+                    Ffa.start(context.getSource().getPlayerOrException(), Ffa.Mode.MACE);
+                    return 1;
+                }))
                 .then(Commands.literal("lanjut").executes(context -> {
                     Match.skip(context.getSource().getServer());
                     return 1;
@@ -50,6 +54,7 @@ public class PerangMod implements ModInitializer {
                     Bedwars.stop(context.getSource().getServer());
                     Skywars.stop(context.getSource().getServer());
                     CrystalPvp.stop(context.getSource().getServer());
+                    Ffa.stop(context.getSource().getServer());
                     return 1;
                 }))));
 
@@ -57,6 +62,7 @@ public class PerangMod implements ModInitializer {
         ServerTickEvents.END_SERVER_TICK.register(Bedwars::tick);
         ServerTickEvents.END_SERVER_TICK.register(Skywars::tick);
         ServerTickEvents.END_SERVER_TICK.register(CrystalPvp::tick);
+        ServerTickEvents.END_SERVER_TICK.register(Ffa::tick);
         ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> Bedwars.allowDeath(entity));
         CommandRegistrationCallback.EVENT.register((d, r, e) -> Shop.register(d));
 
@@ -75,6 +81,7 @@ public class PerangMod implements ModInitializer {
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
             Match.allowDamage(entity, source.getEntity()) && Bedwars.allowDamage(entity, source.getEntity())
                 && Skywars.allowDamage(entity, source.getEntity())
-                && CrystalPvp.allowDamage(entity, source.getEntity()));
+                && CrystalPvp.allowDamage(entity, source.getEntity())
+                && Ffa.allowDamage(entity, source.getEntity()));
     }
 }
