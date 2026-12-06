@@ -107,7 +107,13 @@ final class CrystalPvp {
         int[] alive = new int[2];
         int totems = 0;
         for (P p : cur.parts) { if (!p.elim) alive[p.team]++; totems += p.totems; }
-        return "mulai=" + cur.started + " hidup(hijau/merah)=" + alive[0] + "/" + alive[1] + " crystal_dipasang=" + placed + " sisa_totem=" + totems;
+        StringBuilder d = new StringBuilder();
+        for (P p : cur.parts) {
+            d.append(" [").append(p.team).append(p.elim ? "X " : " ").append((int) p.ent.getHealth()).append("hp ")
+                .append((int) (p.ent.getX() - cur.c.getX())).append(",").append((int) (p.ent.getZ() - cur.c.getZ()))
+                .append(" ccd").append(p.ccd).append(" tot").append(p.totems).append("]");
+        }
+        return d + " mulai=" + cur.started + " hidup(hijau/merah)=" + alive[0] + "/" + alive[1] + " crystal_dipasang=" + placed + " sisa_totem=" + totems;
     }
 
     private P find(Entity e) {
