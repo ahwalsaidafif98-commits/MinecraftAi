@@ -9,6 +9,8 @@ import java.util.UUID;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -32,9 +34,24 @@ import net.minecraft.world.phys.Vec3;
 final class Bedwars {
     static final String[] NAMES = {"Merah", "Biru", "Hijau", "Kuning"};
     static final String[] COLORS = {"red", "blue", "green", "yellow"};
-    static final Block[] WOOL = {Blocks.RED_WOOL, Blocks.BLUE_WOOL, Blocks.GREEN_WOOL, Blocks.YELLOW_WOOL};
-    static final Item[] WOOL_ITEM = {Items.RED_WOOL, Items.BLUE_WOOL, Items.GREEN_WOOL, Items.YELLOW_WOOL};
-    static final Block[] BED = {Blocks.RED_BED, Blocks.BLUE_BED, Blocks.GREEN_BED, Blocks.YELLOW_BED};
+    static final Block[] WOOL = blocks("_wool");
+    static final Item[] WOOL_ITEM = items("_wool");
+    static final Block[] BED = blocks("_bed");
+    // Variasi warna digabung di 26.2, jadi diambil lewat registry
+    private static final String[] IDS = {"red", "blue", "green", "yellow"};
+
+    private static Block[] blocks(String suffix) {
+        Block[] r = new Block[4];
+        for (int i = 0; i < 4; i++) r[i] = BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(IDS[i] + suffix));
+        return r;
+    }
+
+    private static Item[] items(String suffix) {
+        Item[] r = new Item[4];
+        for (int i = 0; i < 4; i++) r[i] = BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(IDS[i] + suffix));
+        return r;
+    }
+
     static final Direction[] DIR = {Direction.EAST, Direction.SOUTH, Direction.WEST, Direction.NORTH};
     static final int[] COST = {8, 20, 40, 70, 110, 160};   // poin bot untuk tiap peningkatan gear
     static final Item[][] SETS = {

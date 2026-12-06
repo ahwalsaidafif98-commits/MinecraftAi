@@ -23,7 +23,7 @@ final class Shop {
     private static Item[] one(Item i) { return new Item[] {i}; }
 
     static final List<Entry> ALL = List.of(
-        new Entry("wool", "Wool x16", one(Items.WHITE_WOOL), 16, Items.IRON_INGOT, 4),
+        new Entry("wool", "Wool x16", one(Bedwars.WOOL_ITEM[0]), 16, Items.IRON_INGOT, 4),
         new Entry("pedang_batu", "Pedang batu", one(Items.STONE_SWORD), 1, Items.IRON_INGOT, 10),
         new Entry("pedang_besi", "Pedang besi", one(Items.IRON_SWORD), 1, Items.GOLD_INGOT, 7),
         new Entry("pedang_diamond", "Pedang diamond", one(Items.DIAMOND_SWORD), 1, Items.EMERALD, 4),
