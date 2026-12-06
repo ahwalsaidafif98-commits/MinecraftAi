@@ -58,12 +58,12 @@ final class Match {
             return;
         }
         if ((current != null && current.server == server) || Bedwars.active() || Skywars.active() || CrystalPvp.active() || Ffa.active()) {
-            tell(server, name, "Ketik /perang stop dulu.", "red");
+            tell(server, name, "Ketik /practice stop dulu.", "red");
             return;
         }
         if (!clearInventory && !player.getInventory().isEmpty()) {
             tell(server, name, "Semua mulai tanpa barang. Simpan barangmu di chest dulu, "
-                + "atau ketik /perang mulai hapus (barang di inventory HILANG permanen).", "red");
+                + "atau ketik /practice mulai hapus (barang di inventory HILANG permanen).", "red");
             return;
         }
         player.getInventory().clearContent();

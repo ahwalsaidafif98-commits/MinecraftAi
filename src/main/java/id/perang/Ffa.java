@@ -67,7 +67,7 @@ final class Ffa {
         MinecraftServer s = level.getServer();
         String msg = null;
         if (level != s.overworld()) msg = "Mulai dari Overworld dulu.";
-        else if (cur != null || Match.current() != null || Bedwars.active() || Skywars.active() || CrystalPvp.active()) msg = "Ketik /perang stop dulu.";
+        else if (cur != null || Match.current() != null || Bedwars.active() || Skywars.active() || CrystalPvp.active()) msg = "Ketik /practice stop dulu.";
         else if (!p.getInventory().isEmpty()) msg = "Simpan barangmu dulu: inventory harus kosong (barang minigame dihapus saat selesai).";
         if (msg != null) { p.sendSystemMessage(Component.literal(msg)); return; }
         cur = new Ffa(p, mode);

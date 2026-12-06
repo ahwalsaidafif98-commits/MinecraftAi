@@ -101,7 +101,7 @@ final class Bedwars {
         MinecraftServer s = level.getServer();
         String msg = null;
         if (level != s.overworld()) msg = "Mulai dari Overworld dulu.";
-        else if (cur != null || Skywars.active() || CrystalPvp.active() || Ffa.active()) msg = "Ketik /perang stop dulu.";
+        else if (cur != null || Skywars.active() || CrystalPvp.active() || Ffa.active()) msg = "Ketik /practice stop dulu.";
         else if (!p.getInventory().isEmpty()) msg = "Simpan barangmu dulu: inventory harus kosong (barang minigame akan dihapus saat selesai).";
         if (msg != null) { p.sendSystemMessage(Component.literal(msg)); return; }
         cur = new Bedwars(p);
@@ -338,7 +338,7 @@ final class Bedwars {
         e.setHealth(e.getMaxHealth());
         Cmd.run(server, "gamemode spectator " + pname);
         Cmd.run(server, "tp " + pname + " " + c.getX() + " " + (c.getY() + 8) + " " + c.getZ());
-        say("Kamu tersingkir. Tonton sampai selesai, atau /perang stop.");
+        say("Kamu tersingkir. Tonton sampai selesai, atau /practice stop.");
         return false;
     }
 

@@ -6,10 +6,10 @@ Senjata api dan map tembak-tembakan sudah dihapus.
 Fabric Loader 0.19.3+, Fabric API 26.2, dan survival-games-2.0.1.jar di folder mods. Hapus jar versi lama.
 
 ## Cara main (pakai WORLD BARU)
-    /perang mulai         -> mulai (inventory harus kosong)
-    /perang mulai hapus   -> mulai dan HAPUS PERMANEN semua barang di inventory
-    /perang lanjut        -> lompat ke fase berikutnya
-    /perang stop          -> berhenti
+    /practice mulai         -> mulai (inventory harus kosong)
+    /practice mulai hapus   -> mulai dan HAPUS PERMANEN semua barang di inventory
+    /practice lanjut        -> lompat ke fase berikutnya
+    /practice stop          -> berhenti
 
 1. Tempat dipilih di daratan Overworld, 600-1200 blok dari posisimu. Tanah radius 20 diratakan
    (bangunan di area itu akan tertimpa).
@@ -25,18 +25,18 @@ Jangan keluar game di tengah pertandingan.
 Setelah masa damai, bot menyebar jauh dari piramida. Sebagian bot membentuk tim 2-3 bot (tidak saling serang), dan aliansi bubar 3 menit setelah perang akhir dimulai.
 
 ## Bedwars (versi 2.1.0)
-/perang bedwars -> 4 tim x 4: kamu + 3 bot (Merah) melawan 3 tim bot. Inventory harus kosong.
+/practice bedwars -> 4 tim x 4: kamu + 3 bot (Merah) melawan 3 tim bot. Inventory harus kosong.
 Ambil besi/emas dari generator di pulaumu, diamond/emerald dari pulau tengah. Hancurkan bed lawan, jaga bedmu.
 /shop = buka GUI toko (klik item untuk beli), /shop <id> = beli lewat chat, /sell = jual barang di tangan (harga jual setengah harga beli).
 Bot ikut upgrade pedang dan armor seiring waktu; satu bot per tim menjaga bed, satu menyerang.
 
 ## Skywars (versi 2.2.0)
-/perang skywars -> kamu + 11 bot, masing-masing di pulau langit dengan 2 chest. Inventory harus kosong.
+/practice skywars -> kamu + 11 bot, masing-masing di pulau langit dengan 2 chest. Inventory harus kosong.
 30 detik pertama damai untuk loot, jembatan ke pulau tengah (chest terbaik) muncul di detik ke-60.
 Yang terakhir hidup menang. Jatuh ke bawah = tersingkir.
 
 ## Crystal PvP (versi 2.3.0)
-/perang crystal -> tim Hijau (kamu + 3 bot) lawan tim Merah (4 bot) di arena obsidian. Inventory harus kosong.
+/practice crystal -> tim Hijau (kamu + 3 bot) lawan tim Merah (4 bot) di arena obsidian. Inventory harus kosong.
 Kit: armor dan pedang netherite, 64 end crystal, golden apple, totem. Pasang crystal di lantai obsidian, lalu pukul untuk meledak.
 Bot juga memakai crystal, totem, dan golden apple. Batas waktu 8 menit.
 
@@ -45,14 +45,17 @@ Versi 2.4.0: peta Bedwars dan Skywars dibuat ala Hypixel (pulau melayang bulat, 
 Versi 2.5.0: Bedwars 4 orang per tim, /shop berupa GUI, bot Survival tidak macet di luar border saat perang akhir.
 
 ## FFA Mace (versi 2.6.0)
-/perang ffamace -> kamu + 19-29 bot (total 20-30) semua lawan semua di arena langit dengan menara tinggi. Inventory harus kosong.
+/practice ffamace -> kamu + 19-29 bot (total 20-30) semua lawan semua di arena langit dengan menara tinggi. Inventory harus kosong.
 Kit: elytra, armor netherite, mace (Wind Burst III, Density V), pedang, spear, 64 firework, 64 wind charge, golden apple, potion, 10 totem (+1 di tangan kiri).
 Terbang dengan elytra + firework, lalu hantam dari atas dengan mace. Zona mengecil setelah 30 detik.
 
 ## FFA Crystal (versi 2.7.0)
-/perang ffacrystal -> kamu + 19-29 bot (total 20-30) semua lawan semua di arena obsidian. Inventory harus kosong.
+/practice ffacrystal -> kamu + 19-29 bot (total 20-30) semua lawan semua di arena obsidian. Inventory harus kosong.
 Kit: armor dan pedang netherite, 64 end crystal, 64 obsidian, golden apple, ender pearl, potion, 10 totem (+1 di tangan kiri). Bot juga memakai crystal.
 
 ## Versi 2.8.0
-- Tambah "hapus" di semua mode: /perang bedwars hapus, skywars hapus, crystal hapus, ffamace hapus, ffacrystal hapus (inventory dikosongkan otomatis, lalu game mulai).
+- Tambah "hapus" di semua mode: /practice bedwars hapus, skywars hapus, crystal hapus, ffamace hapus, ffacrystal hapus (inventory dikosongkan otomatis, lalu game mulai).
 - FFA: pedang netherite full enchant, spear dengan Lunge III, dan makanan (64 steak, 64 golden carrot).
+
+## Versi 2.9.0
+- Mod diganti nama jadi **Practice Offline**. Semua perintah /perang sekarang /practice (contoh: /practice mulai, /practice bedwars hapus, /practice stop).

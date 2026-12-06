@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "perang",
-  "version": "2.8.0",
-  "name": "Survival Games",
+  "version": "2.9.0",
+  "name": "Practice Offline",
   "icon": "assets/perang/icon.png",
-  "description": "Survival games melawan 40 bot dan minigame Bedwars, Skywars, dan Crystal PvP. Ketik /perang mulai, bedwars, skywars, atau crystal.",
+  "description": "Practice offline melawan 40 bot dan minigame Bedwars, Skywars, dan Crystal PvP. Ketik /practice mulai, bedwars, skywars, atau crystal.",
   "environment": "*",
   "entrypoints": { "main": ["id.perang.PerangMod"], "client": ["id.perang.PerangClient"] },
   "depends": {

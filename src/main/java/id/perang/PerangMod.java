@@ -21,7 +21,7 @@ public class PerangMod implements ModInitializer {
         return Match.current() != null || Bedwars.active() || Skywars.active() || CrystalPvp.active() || Ffa.active();
     }
 
-    /** /perang <nama> memulai mode; /perang <nama> hapus menghapus inventory dulu (hanya kalau belum ada game berjalan). */
+    /** /practice <nama> memulai mode; /practice <nama> hapus menghapus inventory dulu (hanya kalau belum ada game berjalan). */
     private static LiteralArgumentBuilder<CommandSourceStack> mode(String name, Consumer<ServerPlayer> start) {
         return Commands.literal(name)
             .executes(c -> { start.accept(c.getSource().getPlayerOrException()); return 1; })
@@ -41,7 +41,7 @@ public class PerangMod implements ModInitializer {
         ModEntities.register();
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
-            dispatcher.register(Commands.literal("perang")
+            dispatcher.register(Commands.literal("practice")
                 .then(Commands.literal("mulai")
                     .executes(context -> {
                         Match.start(context.getSource().getPlayerOrException(), false);
@@ -52,7 +52,7 @@ public class PerangMod implements ModInitializer {
                         return 1;
                     })))
                 .then(mode("bedwars", p -> {
-                    if (Match.current() != null) p.sendSystemMessage(Component.literal("Ketik /perang stop dulu."));
+                    if (Match.current() != null) p.sendSystemMessage(Component.literal("Ketik /practice stop dulu."));
                     else Bedwars.start(p);
                 }))
                 .then(mode("skywars", Skywars::start))
