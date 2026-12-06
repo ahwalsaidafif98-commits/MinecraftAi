@@ -5,7 +5,7 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ChestMenu;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
 
@@ -16,7 +16,7 @@ final class ShopMenu extends ChestMenu {
     }
 
     @Override
-    public void clicked(int slot, int button, ClickType type, Player player) {
+    public void clicked(int slot, int button, ContainerInput type, Player player) {
         if (slot >= 0 && slot < Shop.ALL.size() && player instanceof ServerPlayer sp) Shop.buy(sp, Shop.ALL.get(slot).id());
         broadcastFullState();
     }
