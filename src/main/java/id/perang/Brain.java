@@ -71,7 +71,20 @@ final class Brain {
             if (bot.ally) mob.getNavigation().moveTo(player, 1.0);
             return;
         }
-        loot(match, bot);
+        if (match.phase() == Match.Phase.FREE) roam(match, bot);
+        else loot(match, bot);
+    }
+
+    /** Setelah masa damai, bot pergi menjauh dari piramida (satu tim berjalan ke arah yang sama). */
+    private static void roam(Match match, Bot bot) {
+        closeChest(match.level(), bot);
+        BotEntity mob = bot.mob;
+        double dx = bot.roamX - mob.getX(), dz = bot.roamZ - mob.getZ();
+        double len = Math.hypot(dx, dz);
+        if (len < 6 || !mob.getNavigation().isDone()) return;
+        double s = Math.min(len, 24) / len;
+        int x = (int) (mob.getX() + dx * s), z = (int) (mob.getZ() + dz * s);
+        mob.getNavigation().moveTo(x, Arena.surface(match.level(), x, z), z, 1.0);
     }
 
     private static LivingEntity nearestEnemy(Match match, Bot bot, ServerPlayer player, double range) {
@@ -82,7 +95,8 @@ final class Brain {
             best = bot.mob.distanceToSqr(player);
         }
         for (Bot other : match.bots()) {
-            if (other == bot || !other.mob.isAlive() || (bot.ally && other.ally)) continue;
+            if (other == bot || !other.mob.isAlive() || (bot.ally && other.ally)
+                    || (bot.group >= 0 && bot.group == other.group)) continue;
             double distance = bot.mob.distanceToSqr(other.mob);
             if (distance < best) {
                 best = distance;

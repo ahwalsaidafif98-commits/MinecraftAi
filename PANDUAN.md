@@ -1,9 +1,9 @@
-# Survival Games (versi 2.0.0) - mod Fabric untuk Minecraft Java 26.2
+# Survival Games (versi 2.0.1) - mod Fabric untuk Minecraft Java 26.2
 
 Senjata api dan map tembak-tembakan sudah dihapus.
 
 ## Pasang
-Fabric Loader 0.19.3+, Fabric API 26.2, dan survival-games-2.0.0.jar di folder mods. Hapus jar versi lama.
+Fabric Loader 0.19.3+, Fabric API 26.2, dan survival-games-2.0.1.jar di folder mods. Hapus jar versi lama.
 
 ## Cara main (pakai WORLD BARU)
     /perang mulai         -> mulai (inventory harus kosong)
@@ -21,3 +21,5 @@ Tim: klik kanan bot untuk mengajak (maksimal 5), klik kanan lagi untuk mengeluar
 Memukul teman = pengkhianatan, dia keluar dari tim. Menang kalau semua bot di luar timmu tumbang.
 Kalau kamu mati, pertandingan selesai.
 Jangan keluar game di tengah pertandingan.
+
+Setelah masa damai, bot menyebar jauh dari piramida. Sebagian bot membentuk tim 2-3 bot (tidak saling serang), dan aliansi bubar 3 menit setelah perang akhir dimulai.

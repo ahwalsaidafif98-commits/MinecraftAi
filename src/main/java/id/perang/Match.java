@@ -131,6 +131,8 @@ final class Match {
         if (attackerBot == null && !attackerIsPlayer) return true;
         if (!current.fighting()) return false;
 
+        if (attackerBot != null && victimBot != null && attackerBot.group >= 0
+                && attackerBot.group == victimBot.group) return false;
         if (attackerBot != null && attackerBot.ally && (victimIsPlayer || victimBot.ally)) return false;
         if (victimBot != null) {
             if (attackerIsPlayer && victimBot.ally) {
@@ -180,6 +182,10 @@ final class Match {
         }
 
         if (phase == Phase.FINAL && ticks == GRACE_TICKS) title("PERANG!");
+        if (phase == Phase.FINAL && ticks == GRACE_TICKS + 3600) {
+            for (Bot b : bots) b.group = -1;
+            tell(server, playerName, "Aliansi antar-bot bubar!", "red");
+        }
 
         int alive = 0;
         int enemies = 0;
@@ -244,7 +250,27 @@ final class Match {
         tell(server, playerName, "Ambil barang dari piramida! Klik kanan bot untuk mengajak jadi tim.", "yellow");
     }
 
+    private void assignGroups() {
+        java.util.Random r = new java.util.Random();
+        List<Bot> pool = new ArrayList<>();
+        for (Bot b : bots) {
+            if (b.mob.isAlive() && !b.ally) pool.add(b);
+        }
+        java.util.Collections.shuffle(pool, r);
+        for (int i = 0, g = 0; i < pool.size(); g++) {
+            int size = Math.min(pool.size() - i, 1 + r.nextInt(3));
+            double angle = r.nextDouble() * Math.PI * 2, dist = 60 + r.nextInt(100);
+            for (int k = 0; k < size; k++, i++) {
+                Bot b = pool.get(i);
+                b.group = size > 1 ? g : -1;
+                b.roamX = center.getX() + Math.cos(angle) * dist + r.nextInt(9) - 4;
+                b.roamZ = center.getZ() + Math.sin(angle) * dist + r.nextInt(9) - 4;
+            }
+        }
+    }
+
     private void startFree() {
+        assignGroups();
         phase = Phase.FREE;
         ticks = 0;
         title("MASA BEBAS 20 MENIT");
@@ -343,6 +369,7 @@ final class Match {
 
     private void setAlly(Bot bot, boolean ally) {
         bot.ally = ally;
+        if (ally) bot.group = -1;
         bot.enemy = null;
         bot.mob.getNavigation().stop();
         Cmd.run(server, "team " + (ally ? "join perang_tim " : "leave ") + bot.mob.getStringUUID());

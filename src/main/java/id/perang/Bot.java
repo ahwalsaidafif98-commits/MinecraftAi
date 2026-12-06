@@ -14,6 +14,8 @@ final class Bot {
     int openTicks;       // > 0 selama chest terbuka
     int walkTicks;
     int attackCooldown;
+    int group = -1;      // tim antar-bot, -1 = sendiri
+    double roamX, roamZ; // tujuan jalan-jalan
     int calmTicks;       // sudah berapa lama tidak dipukul
 
     Bot(BotEntity mob, boolean aggressive) {
