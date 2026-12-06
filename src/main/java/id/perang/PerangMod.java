@@ -33,6 +33,10 @@ public class PerangMod implements ModInitializer {
                     else Bedwars.start(p);
                     return 1;
                 }))
+                .then(Commands.literal("skywars").executes(context -> {
+                    Skywars.start(context.getSource().getPlayerOrException());
+                    return 1;
+                }))
                 .then(Commands.literal("lanjut").executes(context -> {
                     Match.skip(context.getSource().getServer());
                     return 1;
@@ -40,11 +44,13 @@ public class PerangMod implements ModInitializer {
                 .then(Commands.literal("stop").executes(context -> {
                     Match.stop(context.getSource().getServer());
                     Bedwars.stop(context.getSource().getServer());
+                    Skywars.stop(context.getSource().getServer());
                     return 1;
                 }))));
 
         ServerTickEvents.END_SERVER_TICK.register(Match::tick);
         ServerTickEvents.END_SERVER_TICK.register(Bedwars::tick);
+        ServerTickEvents.END_SERVER_TICK.register(Skywars::tick);
         ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> Bedwars.allowDeath(entity));
         CommandRegistrationCallback.EVENT.register((d, r, e) -> Shop.register(d));
 
@@ -61,6 +67,7 @@ public class PerangMod implements ModInitializer {
 
         // Masa damai: peserta tidak bisa saling melukai
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
-            Match.allowDamage(entity, source.getEntity()) && Bedwars.allowDamage(entity, source.getEntity()));
+            Match.allowDamage(entity, source.getEntity()) && Bedwars.allowDamage(entity, source.getEntity())
+                && Skywars.allowDamage(entity, source.getEntity()));
     }
 }

@@ -91,7 +91,7 @@ final class Arena {
         if (level.getBlockState(pos) != state) level.setBlock(pos, state, 2);
     }
 
-    private static void fillChest(Container chest) {
+    static void fillChest(Container chest) {
         List<ItemStack> loot = new ArrayList<>();
         for (int i = 0; i < 3; i++) loot.add(new ItemStack(randomGear()));
         loot.add(new ItemStack(RANDOM.nextBoolean() ? Items.BREAD : Items.COOKED_BEEF, 2 + RANDOM.nextInt(5)));

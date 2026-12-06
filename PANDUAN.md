@@ -29,3 +29,8 @@ Setelah masa damai, bot menyebar jauh dari piramida. Sebagian bot membentuk tim 
 Ambil besi/emas dari generator di pulaumu, diamond/emerald dari pulau tengah. Hancurkan bed lawan, jaga bedmu.
 /shop = daftar toko, /shop <id> = beli, /sell = jual barang di tangan (harga jual setengah harga beli).
 Bot ikut upgrade pedang dan armor seiring waktu; satu bot per tim menjaga bed, satu menyerang.
+
+## Skywars (versi 2.2.0)
+/perang skywars -> kamu + 11 bot, masing-masing di pulau langit dengan 2 chest. Inventory harus kosong.
+30 detik pertama damai untuk loot, jembatan ke pulau tengah (chest terbaik) muncul di detik ke-60.
+Yang terakhir hidup menang. Jatuh ke bawah = tersingkir.
