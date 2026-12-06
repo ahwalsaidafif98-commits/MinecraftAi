@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "perang",
-  "version": "2.7.0",
+  "version": "2.8.0",
   "name": "Survival Games",
   "icon": "assets/perang/icon.png",
   "description": "Survival games melawan 40 bot dan minigame Bedwars, Skywars, dan Crystal PvP. Ketik /perang mulai, bedwars, skywars, atau crystal.",

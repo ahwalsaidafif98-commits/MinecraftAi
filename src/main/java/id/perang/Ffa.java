@@ -176,10 +176,10 @@ final class Ffa {
         Cmd.run(server, e + "armor.chest with minecraft:netherite_chestplate" + prot);
         Cmd.run(server, e + "armor.legs with minecraft:netherite_leggings" + prot);
         Cmd.run(server, e + "armor.feet with minecraft:netherite_boots" + prot);
-        Cmd.run(server, e + "weapon.mainhand with minecraft:netherite_sword[enchantments={\"minecraft:sharpness\":5,\"minecraft:unbreaking\":3}]");
+        Cmd.run(server, e + "weapon.mainhand with minecraft:netherite_sword[enchantments={\"minecraft:sharpness\":5,\"minecraft:fire_aspect\":2,\"minecraft:looting\":3,\"minecraft:sweeping_edge\":3,\"minecraft:knockback\":2,\"minecraft:unbreaking\":3,\"minecraft:mending\":1}]");
         if (!player) return;
         Cmd.run(server, e + "weapon.offhand with minecraft:totem_of_undying");
-        Cmd.run(server, e + "hotbar.0 with minecraft:netherite_sword[enchantments={\"minecraft:sharpness\":5,\"minecraft:unbreaking\":3}]");
+        Cmd.run(server, e + "hotbar.0 with minecraft:netherite_sword[enchantments={\"minecraft:sharpness\":5,\"minecraft:fire_aspect\":2,\"minecraft:looting\":3,\"minecraft:sweeping_edge\":3,\"minecraft:knockback\":2,\"minecraft:unbreaking\":3,\"minecraft:mending\":1}]");
         Cmd.run(server, e + "hotbar.1 with minecraft:end_crystal 64");
         Cmd.run(server, e + "hotbar.2 with minecraft:obsidian 64");
         Cmd.run(server, e + "hotbar.3 with minecraft:golden_apple 32");
@@ -188,6 +188,8 @@ final class Ffa {
         Cmd.run(server, e + "hotbar.6 with minecraft:splash_potion[potion_contents={potion:\"minecraft:strong_strength\"}]");
         Cmd.run(server, e + "hotbar.7 with minecraft:splash_potion[potion_contents={potion:\"minecraft:strong_swiftness\"}]");
         for (int i = 0; i < 10; i++) Cmd.run(server, e + "inventory." + i + " with minecraft:totem_of_undying");
+        Cmd.run(server, e + "inventory.20 with minecraft:cooked_beef 64");
+        Cmd.run(server, e + "inventory.21 with minecraft:golden_carrot 64");
     }
 
     private void kit(String who, boolean player) {
@@ -206,8 +208,8 @@ final class Ffa {
         Cmd.run(server, e + "armor.chest with minecraft:elytra[enchantments={\"minecraft:unbreaking\":3,\"minecraft:mending\":1}]");
         Cmd.run(server, e + "weapon.offhand with minecraft:totem_of_undying");
         Cmd.run(server, e + "hotbar.0 with " + mace);
-        Cmd.run(server, e + "hotbar.1 with minecraft:netherite_sword[enchantments={\"minecraft:sharpness\":5,\"minecraft:unbreaking\":3}]");
-        Cmd.run(server, e + "hotbar.2 with minecraft:netherite_spear[enchantments={\"minecraft:unbreaking\":3}]");
+        Cmd.run(server, e + "hotbar.1 with minecraft:netherite_sword[enchantments={\"minecraft:sharpness\":5,\"minecraft:fire_aspect\":2,\"minecraft:looting\":3,\"minecraft:sweeping_edge\":3,\"minecraft:knockback\":2,\"minecraft:unbreaking\":3,\"minecraft:mending\":1}]");
+        Cmd.run(server, e + "hotbar.2 with minecraft:netherite_spear[enchantments={\"minecraft:lunge\":3,\"minecraft:sharpness\":5,\"minecraft:unbreaking\":3,\"minecraft:mending\":1}]");
         Cmd.run(server, e + "hotbar.3 with minecraft:firework_rocket[fireworks={flight_duration:3}] 64");
         Cmd.run(server, e + "hotbar.4 with minecraft:wind_charge 64");
         Cmd.run(server, e + "hotbar.5 with minecraft:golden_apple 32");
@@ -216,6 +218,8 @@ final class Ffa {
             Cmd.run(server, e + (i < 3 ? "hotbar." + (6 + i) : "inventory." + (10 + i)) + " with minecraft:splash_potion[potion_contents={potion:\"minecraft:" + potions[i] + "\"}]");
         }
         for (int i = 0; i < 10; i++) Cmd.run(server, e + "inventory." + i + " with minecraft:totem_of_undying");
+        Cmd.run(server, e + "inventory.20 with minecraft:cooked_beef 64");
+        Cmd.run(server, e + "inventory.21 with minecraft:golden_carrot 64");
     }
 
     private void say(String text) {

@@ -52,3 +52,7 @@ Terbang dengan elytra + firework, lalu hantam dari atas dengan mace. Zona mengec
 ## FFA Crystal (versi 2.7.0)
 /perang ffacrystal -> kamu + 19-29 bot (total 20-30) semua lawan semua di arena obsidian. Inventory harus kosong.
 Kit: armor dan pedang netherite, 64 end crystal, 64 obsidian, golden apple, ender pearl, potion, 10 totem (+1 di tangan kiri). Bot juga memakai crystal.
+
+## Versi 2.8.0
+- Tambah "hapus" di semua mode: /perang bedwars hapus, skywars hapus, crystal hapus, ffamace hapus, ffacrystal hapus (inventory dikosongkan otomatis, lalu game mulai).
+- FFA: pedang netherite full enchant, spear dengan Lunge III, dan makanan (64 steak, 64 golden carrot).
