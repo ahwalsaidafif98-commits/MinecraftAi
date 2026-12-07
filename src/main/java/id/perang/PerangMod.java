@@ -39,6 +39,7 @@ public class PerangMod implements ModInitializer {
     @Override
     public void onInitialize() {
         ModEntities.register();
+        Extras.register();
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
             dispatcher.register(Commands.literal("practice")
@@ -77,6 +78,7 @@ public class PerangMod implements ModInitializer {
         ServerTickEvents.END_SERVER_TICK.register(Skywars::tick);
         ServerTickEvents.END_SERVER_TICK.register(CrystalPvp::tick);
         ServerTickEvents.END_SERVER_TICK.register(Ffa::tick);
+        ServerTickEvents.END_SERVER_TICK.register(Extras::tick);
         ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> Bedwars.allowDeath(entity));
         CommandRegistrationCallback.EVENT.register((d, r, e) -> Shop.register(d));
 

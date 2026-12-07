@@ -134,6 +134,7 @@ final class Skywars {
         for (int sx : new int[] {-6, 6}) for (int sz : new int[] {-6, 6}) {
             MapKit.pillar(level, log, c.offset(sx, 1, sz), 8, Blocks.STONE_BRICKS.defaultBlockState());
         }
+        Extras.ores(level, log, c, true);
         for (int k = 0; k < 8; k++) {
             double a = k * Math.PI / 4;
             centerChests.add(chest(c.offset((int) Math.round(Math.cos(a) * 3), 1, (int) Math.round(Math.sin(a) * 3)), k % 2 == 0));
@@ -142,6 +143,7 @@ final class Skywars {
             BlockPos is = polar(32, i);
             MapKit.island(level, log, is, 5, Blocks.GRASS_BLOCK.defaultBlockState());
             MapKit.tree(level, log, is.offset(0, 1, -3));
+            Extras.ores(level, log, is, false);
             P p = new P();
             p.todo.add(chest(is.offset(2, 1, 0), false));
             p.todo.add(chest(is.offset(-2, 1, 0), false));
