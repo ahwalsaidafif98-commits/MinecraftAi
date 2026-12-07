@@ -9,7 +9,7 @@ public class GemTest {
         var server = helper.getLevel().getServer();
         var player = helper.makeMockServerPlayerInLevel();
         player.getInventory().clearContent();
-        helper.runAfterDelay(54000, () -> { Cmd.verbose = true; Gem.start(player); });
+        helper.runAfterDelay(54000, () -> { Cmd.verbose = true; Cmd.run(server, "forceload add -48 -48 48 48"); Gem.start(player); });
         for (int t : new int[] {54300, 55000, 56000, 57000}) {
             helper.runAfterDelay(t, () -> System.out.println("GEM t=" + (t - 54000) + ": " + Gem.report()));
         }
@@ -21,7 +21,7 @@ public class GemTest {
             System.out.println("GEM beli: " + Gem.report() + " katalog=" + GemShop.CAT.size());
         });
         helper.runAfterDelay(58000, () -> {
-            Gem.stop(server);
+            Gem.stop(server); Cmd.run(server, "forceload remove all");
             Cmd.verbose = false;
             helper.succeed();
         });
