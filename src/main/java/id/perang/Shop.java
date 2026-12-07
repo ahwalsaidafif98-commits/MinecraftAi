@@ -45,14 +45,16 @@ final class Shop {
 
     static void register(CommandDispatcher<CommandSourceStack> d) {
         d.register(Commands.literal("shop")
-            .executes(c -> { open(c.getSource().getPlayerOrException()); return 1; })
+            .executes(c -> { var p = c.getSource().getPlayerOrException(); if (Gem.active()) GemShop.open(p); else open(p); return 1; })
             .then(Commands.argument("barang", StringArgumentType.word())
                 .suggests((c, b) -> SharedSuggestionProvider.suggest(IDS, b))
                 .executes(c -> {
-                    buy(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "barang"));
+                    var p = c.getSource().getPlayerOrException();
+                    if (Gem.active()) GemShop.buyId(p, StringArgumentType.getString(c, "barang"));
+                    else buy(p, StringArgumentType.getString(c, "barang"));
                     return 1;
                 })));
-        d.register(Commands.literal("sell").executes(c -> { sell(c.getSource().getPlayerOrException()); return 1; }));
+        d.register(Commands.literal("sell").executes(c -> { var p = c.getSource().getPlayerOrException(); if (Gem.active()) GemShop.sell(p); else sell(p); return 1; }));
     }
 
     private static void say(ServerPlayer p, String text) {

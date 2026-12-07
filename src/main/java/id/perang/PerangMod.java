@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -18,7 +19,7 @@ import net.minecraft.world.InteractionResult;
 
 public class PerangMod implements ModInitializer {
     private static boolean busy() {
-        return Match.current() != null || Bedwars.active() || Skywars.active() || CrystalPvp.active() || Ffa.active();
+        return Match.current() != null || Bedwars.active() || Skywars.active() || CrystalPvp.active() || Gem.active();
     }
 
     /** /practice <nama> memulai mode; /practice <nama> hapus menghapus inventory dulu (hanya kalau belum ada game berjalan). */
@@ -58,8 +59,15 @@ public class PerangMod implements ModInitializer {
                 }))
                 .then(mode("skywars", Skywars::start))
                 .then(mode("crystal", CrystalPvp::start))
-                .then(mode("ffamace", p -> Ffa.start(p, Ffa.Mode.MACE)))
-                .then(mode("ffacrystal", p -> Ffa.start(p, Ffa.Mode.CRYSTAL)))
+                .then(mode("gem", Gem::start))
+                .then(Commands.literal("tp")
+                    .executes(c -> { Gem.teleport(c.getSource().getPlayerOrException(), null); return 1; })
+                    .then(Commands.argument("nama", com.mojang.brigadier.arguments.StringArgumentType.word())
+                        .suggests((c, bd) -> net.minecraft.commands.SharedSuggestionProvider.suggest(Gem.names(), bd))
+                        .executes(c -> {
+                            Gem.teleport(c.getSource().getPlayerOrException(), com.mojang.brigadier.arguments.StringArgumentType.getString(c, "nama"));
+                            return 1;
+                        })))
                 .then(Commands.literal("lanjut").executes(context -> {
                     Match.skip(context.getSource().getServer());
                     return 1;
@@ -69,7 +77,7 @@ public class PerangMod implements ModInitializer {
                     Bedwars.stop(context.getSource().getServer());
                     Skywars.stop(context.getSource().getServer());
                     CrystalPvp.stop(context.getSource().getServer());
-                    Ffa.stop(context.getSource().getServer());
+                    Gem.stop(context.getSource().getServer());
                     return 1;
                 }))));
 
@@ -77,10 +85,16 @@ public class PerangMod implements ModInitializer {
         ServerTickEvents.END_SERVER_TICK.register(Bedwars::tick);
         ServerTickEvents.END_SERVER_TICK.register(Skywars::tick);
         ServerTickEvents.END_SERVER_TICK.register(CrystalPvp::tick);
-        ServerTickEvents.END_SERVER_TICK.register(Ffa::tick);
+        ServerTickEvents.END_SERVER_TICK.register(Gem::tick);
         ServerTickEvents.END_SERVER_TICK.register(Extras::tick);
         ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> Bedwars.allowDeath(entity));
         CommandRegistrationCallback.EVENT.register((d, r, e) -> Shop.register(d));
+
+        UseItemCallback.EVENT.register((player, level, hand) -> {
+            if (!level.isClientSide() && player instanceof ServerPlayer sp && Gem.use(sp, player.getItemInHand(hand))) return InteractionResult.SUCCESS;
+            return InteractionResult.PASS;
+        });
+        ServerLivingEntityEvents.AFTER_DEATH.register(Gem::onDeath);
 
         // Klik kanan bot = ajak/keluarkan dari tim (mode Survival)
         UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
@@ -98,6 +112,6 @@ public class PerangMod implements ModInitializer {
             Match.allowDamage(entity, source.getEntity()) && Bedwars.allowDamage(entity, source.getEntity())
                 && Skywars.allowDamage(entity, source.getEntity())
                 && CrystalPvp.allowDamage(entity, source.getEntity())
-                && Ffa.allowDamage(entity, source.getEntity()));
+                && Gem.allowDamage(entity, source.getEntity()));
     }
 }

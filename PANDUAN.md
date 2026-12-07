@@ -73,3 +73,9 @@ Kit: armor dan pedang netherite, 64 end crystal, 64 obsidian, golden apple, ende
 
 ## Versi 2.11.0
 - Bedwars: tiap kali gear bot naik tingkat (pedang/armor), gear kamu ikut naik otomatis: pedang + beliung + kapak (stone, iron, diamond) dan armor (chain, iron, diamond). Mengikuti bot paling maju.
+
+## Versi 3.0.0
+- Mode FFA dihapus.
+- Mode baru **/practice gem** (atau /practice gem hapus): survival saling bunuh, kamu + 8 bot dekat satu sama lain. 9 gem (Api, Es, Racun, Petir, Kekuatan, Teleport, Angin, Gelap, Penyembuh), tiap peserta dapat 1 secara acak. Klik kanan gem untuk pakai (cooldown 15 detik). Bunuh orang yang sama 3x untuk ambil gemnya.
+- Uang: mulai $1000. /shop (GUI banyak halaman, harga sesuai kelangkaan), /sell (jual barang di tangan, setengah harga). Membunuh = ambil setengah uang korban.
+- /practice tp <nama> untuk teleport ke peserta.
