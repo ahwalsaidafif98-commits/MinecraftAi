@@ -150,6 +150,7 @@ final class Skywars {
             if (i == 0) {
                 p.player = pl;
                 p.ent = pl;
+                Cmd.run(server, "give " + pname + " minecraft:iron_pickaxe[enchantments={\"minecraft:efficiency\":3}]");
                 Cmd.run(server, "tp " + pname + " " + (is.getX() + 0.5) + " " + (is.getY() + 1) + " " + (is.getZ() + 0.5));
             } else {
                 BotEntity m = new BotEntity(ModEntities.BOT, level);

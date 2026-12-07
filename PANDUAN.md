@@ -67,3 +67,6 @@ Kit: armor dan pedang netherite, 64 end crystal, 64 obsidian, golden apple, ende
 ## Versi 2.10.0
 - Skywars: ada ore di pulau. Iron ore = panah/snowball/TNT, redstone ore = makanan/golden apple/ender pearl/kayu, diamond ore (di pulau tengah) = armor atau tools diamond, emerald ore (tengah) = item random. Tambang pakai tangan atau pickaxe.
 - Bedwars: TNT langsung menyala saat dipasang.
+
+## Versi 2.10.1
+- Skywars: kamu dapat pickaxe besi (Efficiency III) di awal game untuk menambang ore.
