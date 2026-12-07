@@ -121,7 +121,9 @@ final class Gem {
         if (cur == null) return null;
         int alive = 0;
         for (B b : cur.bots) if (b.mob != null && b.mob.isAlive()) alive++;
-        return "botHidup=" + alive + " uang=" + cur.money + " gem=" + cur.gems + " kill=" + cur.kills;
+        StringBuilder hp = new StringBuilder();
+        for (B b : cur.bots) if (b.mob != null) hp.append(Math.round(b.mob.getHealth())).append('@').append(Math.round(b.mob.getX())).append(',').append(Math.round(b.mob.getZ())).append(' ');
+        return "hp=" + hp + " botHidup=" + alive + " uang=" + cur.money + " gem=" + cur.gems + " kill=" + cur.kills;
     }
 
     static int balance(String who) { return cur == null ? 0 : cur.money.getOrDefault(who, 0); }
