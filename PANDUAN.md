@@ -70,3 +70,6 @@ Kit: armor dan pedang netherite, 64 end crystal, 64 obsidian, golden apple, ende
 
 ## Versi 2.10.1
 - Skywars: kamu dapat pickaxe besi (Efficiency III) di awal game untuk menambang ore.
+
+## Versi 2.11.0
+- Bedwars: tiap kali gear bot naik tingkat (pedang/armor), gear kamu ikut naik otomatis: pedang + beliung + kapak (stone, iron, diamond) dan armor (chain, iron, diamond). Mengikuti bot paling maju.

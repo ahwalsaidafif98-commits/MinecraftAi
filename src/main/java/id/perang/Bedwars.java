@@ -293,6 +293,11 @@ final class Bedwars {
             }
             if (!p.elim) alive.add(p.team);
         }
+        int best = 0;
+        for (P p : parts) if (p.bot != null) best = Math.max(best, p.tier);
+        P me = null;
+        for (P p : parts) if (p.player != null) me = p;
+        while (me != null && !me.elim && myTier < best) mine(me, myTier++);
         StringBuilder bar = new StringBuilder();
         for (int t = 0; t < 4; t++) {
             boolean a = bedAlive(t);
@@ -306,6 +311,27 @@ final class Bedwars {
             Cmd.run(server, "title " + pname + " title \"" + who.toUpperCase(Locale.ROOT) + " MENANG\"");
             endAt = ticks + 100;
         }
+    }
+
+    private int myTier;
+    private static final String[] ARMOR_SLOT = {"armor.head", "armor.chest", "armor.legs", "armor.feet"};
+    private static final String[] PICKS = {"stone_pickaxe", "iron_pickaxe", "diamond_pickaxe"};
+    private static final String[] AXES = {"stone_axe", "iron_axe", "diamond_axe"};
+
+    /** Gear bot naik tingkat, gear pemain ikut naik (pedang + beliung + kapak, atau armor). */
+    private void mine(P me, int i) {
+        String w = sel(me);
+        if (i % 2 == 0) {
+            Cmd.run(server, "give " + w + " minecraft:" + BuiltInRegistries.ITEM.getKey(SWORDS[i / 2]).getPath());
+            Cmd.run(server, "give " + w + " minecraft:" + PICKS[i / 2]);
+            Cmd.run(server, "give " + w + " minecraft:" + AXES[i / 2]);
+        } else {
+            for (int k = 0; k < 4; k++) {
+                Cmd.run(server, "item replace entity " + w + " " + ARMOR_SLOT[k] + " with minecraft:"
+                    + BuiltInRegistries.ITEM.getKey(SETS[i / 2][k]).getPath());
+            }
+        }
+        Cmd.run(server, "tellraw " + w + " {\"text\":\"Gear tim naik tingkat! Perlengkapanmu ikut di-upgrade.\",\"color\":\"green\"}");
     }
 
     private void upgrade(P p) {
