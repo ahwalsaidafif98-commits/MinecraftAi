@@ -79,3 +79,7 @@ Kit: armor dan pedang netherite, 64 end crystal, 64 obsidian, golden apple, ende
 - Mode baru **/practice gem** (atau /practice gem hapus): survival saling bunuh, kamu + 8 bot dekat satu sama lain. 9 gem (Api, Es, Racun, Petir, Kekuatan, Teleport, Angin, Gelap, Penyembuh), tiap peserta dapat 1 secara acak. Klik kanan gem untuk pakai (cooldown 15 detik). Bunuh orang yang sama 3x untuk ambil gemnya.
 - Uang: mulai $1000. /shop (GUI banyak halaman, harga sesuai kelangkaan), /sell (jual barang di tangan, setengah harga). Membunuh = ambil setengah uang korban.
 - /practice tp <nama> untuk teleport ke peserta.
+
+## Versi 3.1.0
+- Mode baru **/practice duels <nama bot>** (contoh: /practice duels bang jago; /practice duels hapus bang jago). 1 lawan 1 di arena kaca, kit diamond SMP: armor diamond Prot IV, pedang Sharp V, kapak, shield, bow, golden apple, ender pearl, makanan, totem.
+- Survival Games: bot yang menyentuh batas pertempuran sekarang tertahan di tepi, tidak terpental/teleport lagi.

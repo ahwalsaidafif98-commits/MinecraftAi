@@ -73,7 +73,7 @@ final class Gem {
         MinecraftServer s = level.getServer();
         String msg = null;
         if (level != s.overworld()) msg = "Mulai dari Overworld dulu.";
-        else if (cur != null || Match.current() != null || Bedwars.active() || Skywars.active() || CrystalPvp.active()) msg = "Ketik /practice stop dulu.";
+        else if (cur != null || Match.current() != null || Bedwars.active() || Skywars.active() || CrystalPvp.active() || Duels.active()) msg = "Ketik /practice stop dulu.";
         else if (!p.getInventory().isEmpty()) msg = "Simpan barangmu dulu: inventory harus kosong (atau /practice gem hapus).";
         if (msg != null) { p.sendSystemMessage(Component.literal(msg)); return; }
         Gem g = new Gem(p);

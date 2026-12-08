@@ -19,7 +19,7 @@ import net.minecraft.world.InteractionResult;
 
 public class PerangMod implements ModInitializer {
     private static boolean busy() {
-        return Match.current() != null || Bedwars.active() || Skywars.active() || CrystalPvp.active() || Gem.active();
+        return Match.current() != null || Bedwars.active() || Skywars.active() || CrystalPvp.active() || Gem.active() || Duels.active();
     }
 
     /** /practice <nama> memulai mode; /practice <nama> hapus menghapus inventory dulu (hanya kalau belum ada game berjalan). */
@@ -60,6 +60,19 @@ public class PerangMod implements ModInitializer {
                 .then(mode("skywars", Skywars::start))
                 .then(mode("crystal", CrystalPvp::start))
                 .then(mode("gem", Gem::start))
+                .then(Commands.literal("duels")
+                    .then(Commands.argument("bot", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
+                        .suggests((c, bd) -> net.minecraft.commands.SharedSuggestionProvider.suggest(BotNames.ALL, bd))
+                        .executes(c -> {
+                            Duels.start(c.getSource().getPlayerOrException(), com.mojang.brigadier.arguments.StringArgumentType.getString(c, "bot"), false);
+                            return 1;
+                        }))
+                    .then(Commands.literal("hapus").then(Commands.argument("bot", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
+                        .suggests((c, bd) -> net.minecraft.commands.SharedSuggestionProvider.suggest(BotNames.ALL, bd))
+                        .executes(c -> {
+                            Duels.start(c.getSource().getPlayerOrException(), com.mojang.brigadier.arguments.StringArgumentType.getString(c, "bot"), true);
+                            return 1;
+                        }))))
                 .then(Commands.literal("tp")
                     .executes(c -> { Gem.teleport(c.getSource().getPlayerOrException(), null); return 1; })
                     .then(Commands.argument("nama", com.mojang.brigadier.arguments.StringArgumentType.word())
@@ -78,6 +91,7 @@ public class PerangMod implements ModInitializer {
                     Skywars.stop(context.getSource().getServer());
                     CrystalPvp.stop(context.getSource().getServer());
                     Gem.stop(context.getSource().getServer());
+                    Duels.stop(context.getSource().getServer());
                     return 1;
                 }))));
 
@@ -86,6 +100,7 @@ public class PerangMod implements ModInitializer {
         ServerTickEvents.END_SERVER_TICK.register(Skywars::tick);
         ServerTickEvents.END_SERVER_TICK.register(CrystalPvp::tick);
         ServerTickEvents.END_SERVER_TICK.register(Gem::tick);
+        ServerTickEvents.END_SERVER_TICK.register(Duels::tick);
         ServerTickEvents.END_SERVER_TICK.register(Extras::tick);
         ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> Bedwars.allowDeath(entity));
         CommandRegistrationCallback.EVENT.register((d, r, e) -> Shop.register(d));
@@ -112,6 +127,6 @@ public class PerangMod implements ModInitializer {
             Match.allowDamage(entity, source.getEntity()) && Bedwars.allowDamage(entity, source.getEntity())
                 && Skywars.allowDamage(entity, source.getEntity())
                 && CrystalPvp.allowDamage(entity, source.getEntity())
-                && Gem.allowDamage(entity, source.getEntity()));
+                && Gem.allowDamage(entity, source.getEntity()) && Duels.allowDamage(entity, source.getEntity()));
     }
 }

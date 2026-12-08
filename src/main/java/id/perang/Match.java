@@ -57,7 +57,7 @@ final class Match {
             tell(server, name, "Mulai dari Overworld dulu.", "red");
             return;
         }
-        if ((current != null && current.server == server) || Bedwars.active() || Skywars.active() || CrystalPvp.active() || Gem.active()) {
+        if ((current != null && current.server == server) || Bedwars.active() || Skywars.active() || CrystalPvp.active() || Gem.active() || Duels.active()) {
             tell(server, name, "Ketik /practice stop dulu.", "red");
             return;
         }
@@ -207,7 +207,7 @@ final class Match {
         }
 
         if (ticks % 20 == 0) updateBar(alive);
-        if (phase == Phase.FINAL && ticks % 20 == 0) confine();
+        if (phase == Phase.FINAL && ticks % 2 == 0) confine();
         if (phase == Phase.PEACE && ticks >= PEACE_TICKS) startFree();
         else if (phase == Phase.FREE && ticks >= FREE_TICKS) {
             startMoving();
@@ -226,10 +226,11 @@ final class Match {
             if (!bot.mob.isAlive()) continue;
             double dx = bot.mob.getX() - battle.getX(), dz = bot.mob.getZ() - battle.getZ();
             if (Math.abs(dx) <= lim && Math.abs(dz) <= lim) continue;
-            int x = battle.getX() + (int) Math.max(-lim, Math.min(lim, dx));
-            int z = battle.getZ() + (int) Math.max(-lim, Math.min(lim, dz));
-            bot.mob.getNavigation().stop();
-            bot.mob.teleportTo(x + 0.5, Arena.surface(level(), x, z), z + 0.5);
+            double nx = battle.getX() + Math.max(-lim, Math.min(lim, dx));
+            double nz = battle.getZ() + Math.max(-lim, Math.min(lim, dz));
+            var mv = bot.mob.getDeltaMovement();
+            bot.mob.setPos(nx, bot.mob.getY(), nz);
+            bot.mob.setDeltaMovement(Math.abs(dx) > lim ? 0 : mv.x, mv.y, Math.abs(dz) > lim ? 0 : mv.z);
         }
     }
 
