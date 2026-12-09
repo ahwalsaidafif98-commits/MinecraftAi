@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Random;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.Item;
@@ -83,7 +84,33 @@ final class Arena {
                 }
             }
         }
+        extras(level, chests);
         return chests;
+    }
+
+    private static void put(MinecraftServer server, BlockPos p, int slot, String item) {
+        Cmd.run(server, "item replace block " + p.getX() + " " + p.getY() + " " + p.getZ() + " container." + slot + " with " + item);
+    }
+
+    /** Chest teratas = paling bagus (netherite + totem). Sebagian chest lain dapat spear Lunge/Knockback. */
+    private static void extras(ServerLevel level, List<BlockPos> chests) {
+        MinecraftServer server = level.getServer();
+        int top = Integer.MIN_VALUE;
+        for (BlockPos p : chests) top = Math.max(top, p.getY());
+        for (BlockPos p : chests) {
+            if (p.getY() == top) {
+                String[] best = {"netherite_helmet", "netherite_chestplate", "netherite_leggings", "netherite_boots",
+                    "netherite_sword[enchantments={\"minecraft:sharpness\":5,\"minecraft:unbreaking\":3}]",
+                    "netherite_pickaxe[enchantments={\"minecraft:efficiency\":5}]", "netherite_axe", "totem_of_undying 3",
+                    "flint_and_steel", "cobweb 16", "golden_apple 8", "cooked_beef 32",
+                    "netherite_spear[enchantments={\"minecraft:lunge\":3,\"minecraft:unbreaking\":3}]",
+                    "netherite_spear[enchantments={\"minecraft:knockback\":2}]"};
+                for (int i = 0; i < best.length; i++) put(server, p, i, "minecraft:" + best[i]);
+            } else if (RANDOM.nextInt(9) == 0) {
+                String en = RANDOM.nextBoolean() ? "\"minecraft:lunge\":" + (1 + RANDOM.nextInt(2)) : "\"minecraft:knockback\":" + (1 + RANDOM.nextInt(2));
+                put(server, p, 26, "minecraft:" + (RANDOM.nextBoolean() ? "iron_spear" : "diamond_spear") + "[enchantments={" + en + "}]");
+            }
+        }
     }
 
     private static void set(ServerLevel level, int x, int y, int z, BlockState state) {
@@ -103,6 +130,13 @@ final class Arena {
         if (RANDOM.nextInt(8) == 0) loot.add(new ItemStack(Items.DIAMOND, 1 + RANDOM.nextInt(3)));
         if (RANDOM.nextInt(15) == 0) loot.add(new ItemStack(Items.SHIELD));
         if (RANDOM.nextInt(20) == 0) loot.add(new ItemStack(Items.ENDER_PEARL, 2));
+        if (RANDOM.nextInt(10) == 0) loot.add(new ItemStack(Items.FLINT_AND_STEEL));
+        if (RANDOM.nextInt(5) == 0) loot.add(new ItemStack(Items.COBWEB, 3 + RANDOM.nextInt(6)));
+        if (RANDOM.nextInt(18) == 0) {
+            Item[] n = {Items.NETHERITE_HELMET, Items.NETHERITE_CHESTPLATE, Items.NETHERITE_LEGGINGS, Items.NETHERITE_BOOTS,
+                Items.NETHERITE_SWORD, Items.NETHERITE_PICKAXE, Items.NETHERITE_AXE, Items.NETHERITE_SHOVEL};
+            loot.add(new ItemStack(n[RANDOM.nextInt(n.length)]));
+        }
         List<Integer> slots = new ArrayList<>();
         for (int i = 0; i < chest.getContainerSize(); i++) slots.add(i);
         Collections.shuffle(slots, RANDOM);

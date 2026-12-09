@@ -83,3 +83,6 @@ Kit: armor dan pedang netherite, 64 end crystal, 64 obsidian, golden apple, ende
 ## Versi 3.1.0
 - Mode baru **/practice duels <nama bot>** (contoh: /practice duels bang jago; /practice duels hapus bang jago). 1 lawan 1 di arena kaca, kit diamond SMP: armor diamond Prot IV, pedang Sharp V, kapak, shield, bow, golden apple, ender pearl, makanan, totem.
 - Survival Games: bot yang menyentuh batas pertempuran sekarang tertahan di tepi, tidak terpental/teleport lagi.
+
+## Versi 3.2.0
+- Chest Survival Games: tambah flint and steel, cobweb, item netherite acak, dan spear Lunge/Knockback (iron/diamond). Chest paling atas piramida = terbaik: set armor netherite, pedang Sharp V, pickaxe Eff V, kapak, 3 totem, 2 spear netherite (Lunge III dan Knockback II), flint and steel, cobweb, golden apple, daging.
