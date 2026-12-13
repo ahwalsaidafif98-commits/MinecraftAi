@@ -14,12 +14,12 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
-/** Satu pertandingan: damai 5 menit, bebas 20 menit, lalu perang akhir di tempat acak. */
+/** Satu pertandingan: damai 1,5 menit, bebas 20 menit, lalu perang akhir di tempat acak. */
 final class Match {
     enum Phase { LOADING, PEACE, FREE, MOVING, FINAL }
 
     static final int BOTS = 40;
-    static final int PEACE_TICKS = 5 * 60 * 20;
+    static final int PEACE_TICKS = 90 * 20;
     static final int FREE_TICKS = 20 * 60 * 20;
     private static final int LOAD_TICKS = 60;
     private static final int MOVE_TICKS = 100;

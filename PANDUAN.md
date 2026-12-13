@@ -86,3 +86,6 @@ Kit: armor dan pedang netherite, 64 end crystal, 64 obsidian, golden apple, ende
 
 ## Versi 3.2.0
 - Chest Survival Games: tambah flint and steel, cobweb, item netherite acak, dan spear Lunge/Knockback (iron/diamond). Chest paling atas piramida = terbaik: set armor netherite, pedang Sharp V, pickaxe Eff V, kapak, 3 totem, 2 spear netherite (Lunge III dan Knockback II), flint and steel, cobweb, golden apple, daging.
+
+## Versi 3.2.1
+- Survival Games: masa damai sekarang 1 menit 30 detik (sebelumnya 5 menit).
