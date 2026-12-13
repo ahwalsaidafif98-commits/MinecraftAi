@@ -92,3 +92,8 @@ Kit: armor dan pedang netherite, 64 end crystal, 64 obsidian, golden apple, ende
 
 ## Versi 3.3.0
 - Mode Gem dan perintah /practice tp dihapus. Icon mod diganti (pedang bersilang dan perisai).
+
+## Versi 3.4.0
+- Skywars dihapus.
+- Bedwars: upgrade gear mengganti item lama (wooden sword jadi stone sword, bukan menambah).
+- Survival Games: bot ngobrol di chat seperti pemain, jual-beli pakai diamond antar bot, mining (menggali shaft), dan bikin farm gandum. Ketik nama bot + "beli" di chat untuk beli barangnya, lalu "ok <nama bot>" dan bayar diamond.

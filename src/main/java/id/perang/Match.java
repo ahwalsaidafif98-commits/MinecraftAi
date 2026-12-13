@@ -57,7 +57,7 @@ final class Match {
             tell(server, name, "Mulai dari Overworld dulu.", "red");
             return;
         }
-        if ((current != null && current.server == server) || Bedwars.active() || Skywars.active() || CrystalPvp.active() || Duels.active()) {
+        if ((current != null && current.server == server) || Bedwars.active() || CrystalPvp.active() || Duels.active()) {
             tell(server, name, "Ketik /practice stop dulu.", "red");
             return;
         }
@@ -206,7 +206,7 @@ final class Match {
             return;
         }
 
-        if (ticks % 20 == 0) updateBar(alive);
+        if (ticks % 20 == 0) { updateBar(alive); Chatter.tick(this, player); }
         if (phase == Phase.FINAL && ticks % 2 == 0) confine();
         if (phase == Phase.PEACE && ticks >= PEACE_TICKS) startFree();
         else if (phase == Phase.FREE && ticks >= FREE_TICKS) {

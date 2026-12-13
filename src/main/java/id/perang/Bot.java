@@ -23,4 +23,10 @@ final class Bot {
         this.aggressive = aggressive;
     }
     boolean fleeing;
+    int diamonds = 2 + new java.util.Random().nextInt(4);
+    String task;         // "mine" atau "farm"
+    int taskStep;
+    BlockPos taskPos;
+    net.minecraft.world.item.Item offer;
+    int offerPrice;
 }

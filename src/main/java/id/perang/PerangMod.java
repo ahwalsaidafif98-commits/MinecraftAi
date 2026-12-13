@@ -18,7 +18,7 @@ import net.minecraft.world.InteractionResult;
 
 public class PerangMod implements ModInitializer {
     private static boolean busy() {
-        return Match.current() != null || Bedwars.active() || Skywars.active() || CrystalPvp.active() || Duels.active();
+        return Match.current() != null || Bedwars.active() || CrystalPvp.active() || Duels.active();
     }
 
     /** /practice <nama> memulai mode; /practice <nama> hapus menghapus inventory dulu (hanya kalau belum ada game berjalan). */
@@ -40,6 +40,7 @@ public class PerangMod implements ModInitializer {
     public void onInitialize() {
         ModEntities.register();
         Extras.register();
+        net.fabricmc.fabric.api.message.v1.ServerMessageEvents.CHAT_MESSAGE.register((m, sender, params) -> Chatter.onChat(sender, m.signedContent()));
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
             dispatcher.register(Commands.literal("practice")
@@ -56,7 +57,6 @@ public class PerangMod implements ModInitializer {
                     if (Match.current() != null) p.sendSystemMessage(Component.literal("Ketik /practice stop dulu."));
                     else Bedwars.start(p);
                 }))
-                .then(mode("skywars", Skywars::start))
                 .then(mode("crystal", CrystalPvp::start))
                 .then(Commands.literal("duels")
                     .then(Commands.argument("bot", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
@@ -78,7 +78,6 @@ public class PerangMod implements ModInitializer {
                 .then(Commands.literal("stop").executes(context -> {
                     Match.stop(context.getSource().getServer());
                     Bedwars.stop(context.getSource().getServer());
-                    Skywars.stop(context.getSource().getServer());
                     CrystalPvp.stop(context.getSource().getServer());
                     Duels.stop(context.getSource().getServer());
                     return 1;
@@ -86,7 +85,6 @@ public class PerangMod implements ModInitializer {
 
         ServerTickEvents.END_SERVER_TICK.register(Match::tick);
         ServerTickEvents.END_SERVER_TICK.register(Bedwars::tick);
-        ServerTickEvents.END_SERVER_TICK.register(Skywars::tick);
         ServerTickEvents.END_SERVER_TICK.register(CrystalPvp::tick);
         ServerTickEvents.END_SERVER_TICK.register(Duels::tick);
         ServerTickEvents.END_SERVER_TICK.register(Extras::tick);
@@ -107,7 +105,6 @@ public class PerangMod implements ModInitializer {
         // Masa damai / aturan tim tiap mode
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
             Match.allowDamage(entity, source.getEntity()) && Bedwars.allowDamage(entity, source.getEntity())
-                && Skywars.allowDamage(entity, source.getEntity())
                 && CrystalPvp.allowDamage(entity, source.getEntity())
                 && Duels.allowDamage(entity, source.getEntity()));
     }

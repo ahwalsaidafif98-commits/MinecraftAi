@@ -74,6 +74,7 @@ final class Brain {
             if (bot.ally) mob.getNavigation().moveTo(player, 1.0);
             return;
         }
+        if (bot.task != null) return;
         if (match.phase() == Match.Phase.FREE) roam(match, bot);
         else loot(match, bot);
     }

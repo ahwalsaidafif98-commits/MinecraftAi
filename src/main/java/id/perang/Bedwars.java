@@ -101,7 +101,7 @@ final class Bedwars {
         MinecraftServer s = level.getServer();
         String msg = null;
         if (level != s.overworld()) msg = "Mulai dari Overworld dulu.";
-        else if (cur != null || Skywars.active() || CrystalPvp.active() || Duels.active()) msg = "Ketik /practice stop dulu.";
+        else if (cur != null || CrystalPvp.active() || Duels.active()) msg = "Ketik /practice stop dulu.";
         else if (!p.getInventory().isEmpty()) msg = "Simpan barangmu dulu: inventory harus kosong (barang minigame akan dihapus saat selesai).";
         if (msg != null) { p.sendSystemMessage(Component.literal(msg)); return; }
         cur = new Bedwars(p);
@@ -322,6 +322,8 @@ final class Bedwars {
     private void mine(P me, int i) {
         String w = sel(me);
         if (i % 2 == 0) {
+            String old = i == 0 ? "wooden" : i == 2 ? "stone" : "iron";
+            for (String tool : new String[] {"sword", "pickaxe", "axe"}) Cmd.run(server, "clear " + w + " minecraft:" + old + "_" + tool);
             Cmd.run(server, "give " + w + " minecraft:" + BuiltInRegistries.ITEM.getKey(SWORDS[i / 2]).getPath());
             Cmd.run(server, "give " + w + " minecraft:" + PICKS[i / 2]);
             Cmd.run(server, "give " + w + " minecraft:" + AXES[i / 2]);
