@@ -89,3 +89,6 @@ Kit: armor dan pedang netherite, 64 end crystal, 64 obsidian, golden apple, ende
 
 ## Versi 3.2.1
 - Survival Games: masa damai sekarang 1 menit 30 detik (sebelumnya 5 menit).
+
+## Versi 3.3.0
+- Mode Gem dan perintah /practice tp dihapus. Icon mod diganti (pedang bersilang dan perisai).

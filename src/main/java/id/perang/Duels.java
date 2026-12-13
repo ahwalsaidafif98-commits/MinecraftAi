@@ -62,7 +62,7 @@ final class Duels {
         String msg = null;
         if (name == null) msg = "Bot tidak ketemu. Contoh: /practice duels bang jago";
         else if (level != s.overworld()) msg = "Mulai dari Overworld dulu.";
-        else if (cur != null || Match.current() != null || Bedwars.active() || Skywars.active() || CrystalPvp.active() || Gem.active()) msg = "Ketik /practice stop dulu.";
+        else if (cur != null || Match.current() != null || Bedwars.active() || Skywars.active() || CrystalPvp.active()) msg = "Ketik /practice stop dulu.";
         else if (wipe) { p.getInventory().clearContent(); Cmd.run(s, "clear " + p.getScoreboardName()); }
         else if (!p.getInventory().isEmpty()) msg = "Simpan barangmu dulu: inventory harus kosong (atau /practice duels hapus <bot>).";
         if (msg != null) { p.sendSystemMessage(Component.literal(msg)); return; }

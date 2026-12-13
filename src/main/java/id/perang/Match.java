@@ -57,7 +57,7 @@ final class Match {
             tell(server, name, "Mulai dari Overworld dulu.", "red");
             return;
         }
-        if ((current != null && current.server == server) || Bedwars.active() || Skywars.active() || CrystalPvp.active() || Gem.active() || Duels.active()) {
+        if ((current != null && current.server == server) || Bedwars.active() || Skywars.active() || CrystalPvp.active() || Duels.active()) {
             tell(server, name, "Ketik /practice stop dulu.", "red");
             return;
         }
